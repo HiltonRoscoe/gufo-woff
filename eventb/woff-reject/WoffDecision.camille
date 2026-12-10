@@ -1,0 +1,13 @@
+context WoffDecision /* Presented and rejected are machine state for a container a user agent has been asked to load. They are not gUFO classes. */
+
+sets
+  Phase /* presented or rejected. Not an OWL class. */
+
+constants
+  presented
+  rejected
+
+axioms
+  @phases partition(Phase,{presented},{rejected}) /* The two phases are distinct and exhaust Phase. */
+
+end

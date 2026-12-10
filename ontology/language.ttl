@@ -1,0 +1,810 @@
+@prefix woff: <https://hiltonroscoe.com/ns/gufo/woff#> .
+@prefix cov: <https://hiltonroscoe.com/ns/gufo/coverage#> .
+@prefix gufo: <http://purl.org/nemo/gufo#> .
+@prefix markup: <https://hiltonroscoe.com/ns/gufo/markup#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+# Reference rows are the spine comment. This module repeats them and then
+# axiomatizes. It imports only the spine. The harness maps that IRI and unions
+# this file with the alignment module. It does not import citation, XML, BCP 47,
+# the requirement-level module, or a font, zlib, or Brotli ontology.
+# No owner axiom of markup:FormalLanguage, markup:Constraint, or markup:Violation
+# is false of the classes below. Open Font Format table bytes are not redeclared.
+
+<https://hiltonroscoe.com/ns/gufo/woff#language> a owl:Ontology ;
+    owl:imports <https://hiltonroscoe.com/ns/gufo/woff#> ;
+    rdfs:comment """
+        WOFF 1.0 (Recommendation, 13 December 2012) and WOFF 2.0 (Candidate
+        Recommendation, 15 March 2016). Two container languages. Shared metadata
+        elements and the private-data block are one model. Compression, the
+        header signature, the table directory, and the font-data stream differ,
+        so a WOFF 2.0 file is not a subclass of a WOFF 1.0 file.
+        A decoder must not reject a WOFF 2.0 file whose reserved field is
+        non-zero, and must not reject one whose decompressed size differs from
+        totalSfntSize. Those fields are not validity conditions of woff:Woff2File.
+    """@en .
+
+skos:definition a owl:AnnotationProperty .
+
+# ---------------------------------------------------------------------------
+# Languages and the two publications
+# ---------------------------------------------------------------------------
+
+woff:WoffLanguage a owl:Class , gufo:AbstractIndividualType ;
+    rdfs:subClassOf markup:FormalLanguage ;
+    rdfs:label "WOFF language"@en ;
+    skos:definition "A rule-set for packaging sfnt font data in a WOFF container. The publication that states the rules is a separate object."@en ;
+    cov:clauseNumber "Introduction" .
+
+woff:Woff1Language a owl:Class , gufo:AbstractIndividualType ;
+    rdfs:subClassOf woff:WoffLanguage ;
+    owl:disjointWith woff:Woff2Language ;
+    rdfs:label "WOFF 1.0 language"@en ;
+    skos:definition "The rule-set of the WOFF 1.0 Recommendation of 13 December 2012. Each font table is stored on its own, compressed with zlib or left uncompressed."@en ;
+    cov:clauseNumber "Introduction" .
+
+woff:Woff2Language a owl:Class , gufo:AbstractIndividualType ;
+    rdfs:subClassOf woff:WoffLanguage ;
+    rdfs:label "WOFF 2.0 language"@en ;
+    skos:definition "The rule-set of the WOFF 2.0 Candidate Recommendation of 15 March 2016. Font tables share one Brotli stream, and glyf, loca, and hmtx may be preprocessed."@en ;
+    cov:clauseNumber "Introduction" .
+
+woff:woff1Language a woff:Woff1Language ;
+    rdfs:label "WOFF 1.0"@en .
+
+woff:woff2Language a woff:Woff2Language ;
+    rdfs:label "WOFF 2.0"@en .
+
+woff:woff1Publication a markup:Recommendation , markup:HostSpecification ;
+    rdfs:label "WOFF File Format 1.0"@en ;
+    skos:definition "The W3C Recommendation of 13 December 2012 that states the WOFF 1.0 language."@en ;
+    markup:defines woff:woff1Language .
+
+woff:woff2Publication a markup:HostSpecification ;
+    rdfs:label "WOFF File Format 2.0"@en ;
+    skos:definition "The W3C Candidate Recommendation of 15 March 2016 that states the WOFF 2.0 language. It is a host specification and not a Recommendation."@en ;
+    markup:defines woff:woff2Language .
+
+# ---------------------------------------------------------------------------
+# Constraints
+# ---------------------------------------------------------------------------
+
+woff:StructuralConstraint a owl:Class , gufo:AbstractIndividualType ;
+    rdfs:subClassOf markup:Constraint ;
+    rdfs:label "structural constraint"@en ;
+    skos:definition "A rule about the blocks of a WOFF container. It is the same rule for every file."@en .
+
+woff:linkedFontIsolation a woff:StructuralConstraint ;
+    rdfs:label "linked font isolation"@en ;
+    skos:definition "A font linked from a document through this container is available only to documents that reference it. It is not installed for other applications or documents."@en ;
+    cov:clauseNumber "General" .
+
+woff:noExtraneousData a woff:StructuralConstraint ;
+    rdfs:label "no extraneous data"@en ;
+    skos:definition "Bytes between the blocks named by the header and the table directory, or after the last block, are limited to the padding those blocks already allow."@en ;
+    cov:clauseNumber "OverallStructure" , "FileStructure" .
+
+woff:noOverlappingRanges a woff:StructuralConstraint ;
+    rdfs:label "no overlapping ranges"@en ;
+    skos:definition "Offsets and lengths of blocks and tables do not overlap and do not run past the end of the file."@en ;
+    cov:clauseNumber "OverallStructure" , "FileStructure" .
+
+woff:privateDataDoesNotAffectLoading a woff:StructuralConstraint ;
+    rdfs:label "private data does not affect loading"@en ;
+    skos:definition "The bytes of a private-data block do not change font loading or rendering."@en ;
+    cov:clauseNumber "Private" .
+
+woff:StructuralViolation a owl:Class , gufo:SituationType ;
+    rdfs:subClassOf markup:Violation ;
+    rdfs:label "structural violation"@en ;
+    skos:definition "A situation in which a structural constraint fails of a container. A conforming user agent rejects the file in that situation."@en ;
+    cov:clauseNumber "OverallStructure" , "FileStructure" .
+
+# ---------------------------------------------------------------------------
+# Files, headers, signatures, flavors
+# ---------------------------------------------------------------------------
+
+woff:WoffFile a owl:Class , gufo:Kind ;
+    rdfs:subClassOf gufo:FunctionalComplex ;
+    rdfs:label "WOFF file"@en ;
+    skos:definition "A container file that packages sfnt font data for use as a web font. The two container versions are disjoint subkinds."@en ;
+    cov:clauseNumber "OverallStructure" , "FileStructure" .
+
+woff:Woff1File a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf woff:WoffFile ;
+    owl:disjointWith woff:Woff2File ;
+    rdfs:label "WOFF 1.0 file"@en ;
+    skos:definition "A container whose header signature is the WOFF 1.0 magic number and whose font tables are stored individually after the table directory."@en ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty woff:hasHeader ;
+        owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+        owl:onClass woff:Woff1Header
+    ] ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty woff:hasTableDirectory ;
+        owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+        owl:onClass woff:TableDirectory
+    ] ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty woff:hasMetadataBlock ;
+        owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+        owl:onClass woff:Woff1MetadataBlock
+    ] ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty woff:hasMetadataBlock ;
+        owl:allValuesFrom woff:Woff1MetadataBlock
+    ] ;
+    cov:clauseNumber "OverallStructure" .
+
+woff:Woff2File a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf woff:WoffFile ;
+    rdfs:label "WOFF 2.0 file"@en ;
+    skos:definition "A container whose header signature is the WOFF 2.0 magic number and whose font tables share one compressed stream. A non-zero reserved field does not by itself make the file invalid, and a decompressed size that differs from totalSfntSize does not by itself make it invalid."@en ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty woff:hasHeader ;
+        owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+        owl:onClass woff:Woff2Header
+    ] ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty woff:hasTableDirectory ;
+        owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+        owl:onClass woff:TableDirectory
+    ] ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty woff:hasCompressedFontData ;
+        owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+        owl:onClass woff:Woff2CompressedFontData
+    ] ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty woff:hasMetadataBlock ;
+        owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+        owl:onClass woff:Woff2MetadataBlock
+    ] ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty woff:hasMetadataBlock ;
+        owl:allValuesFrom woff:Woff2MetadataBlock
+    ] ;
+    cov:clauseNumber "FileStructure" .
+
+woff:Woff2SingleFont a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf woff:Woff2File ;
+    owl:disjointWith woff:Woff2Collection ;
+    rdfs:label "WOFF 2.0 single font"@en ;
+    skos:definition "A WOFF 2.0 file whose input is one sfnt font, so it has no collection directory."@en ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty woff:hasCollectionDirectory ;
+        owl:maxQualifiedCardinality "0"^^xsd:nonNegativeInteger ;
+        owl:onClass woff:CollectionDirectory
+    ] .
+
+woff:Woff2Collection a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf woff:Woff2File ;
+    rdfs:label "WOFF 2.0 collection"@en ;
+    skos:definition "A WOFF 2.0 file whose header flavor is the collection tag and whose collection directory lists the nested fonts. Each loca entry immediately follows its glyf entry."@en ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty woff:hasCollectionDirectory ;
+        owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+        owl:onClass woff:CollectionDirectory
+    ] ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty woff:hasHeader ;
+        owl:someValuesFrom [
+            a owl:Class ;
+            owl:intersectionOf (
+                woff:Woff2Header
+                [
+                    a owl:Restriction ;
+                    owl:onProperty [ owl:inverseOf woff:flavorInheresIn ] ;
+                    owl:someValuesFrom [
+                        a owl:Class ;
+                        owl:intersectionOf (
+                            woff:SfntFlavor
+                            [
+                                a owl:Restriction ;
+                                owl:onProperty woff:flavorTag ;
+                                owl:hasValue "0x74746366"
+                            ]
+                        )
+                    ]
+                ]
+            )
+        ]
+    ] ;
+    cov:clauseNumber "collection_dir_format" , "font_directory" .
+
+woff:hasHeader a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain woff:WoffFile ;
+    rdfs:range woff:FileHeader ;
+    rdfs:label "has header"@en ;
+    skos:definition "Relates a container to the one header that begins it."@en .
+
+woff:FileHeader a owl:Class , gufo:Kind ;
+    rdfs:subClassOf gufo:FunctionalComplex ;
+    rdfs:label "file header"@en ;
+    skos:definition "The opening block of a container: a signature, an sfnt flavor, file and font sizes, a table count, and offsets of the optional metadata and private-data blocks."@en ;
+    cov:clauseNumber "WOFFHeader" , "woff20Header" .
+
+woff:Woff1Header a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf woff:FileHeader ;
+    owl:disjointWith woff:Woff2Header ;
+    rdfs:label "WOFF 1.0 header"@en ;
+    skos:definition "A 44-byte header whose signature is the WOFF 1.0 magic number. totalSfntSize counts the uncompressed sfnt, including its header, directory, and tables, and is a multiple of four."@en ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty [ owl:inverseOf woff:signatureInheresIn ] ;
+        owl:someValuesFrom [
+            a owl:Class ;
+            owl:intersectionOf (
+                woff:HeaderSignature
+                [
+                    a owl:Restriction ;
+                    owl:onProperty woff:signatureWord ;
+                    owl:hasValue "0x774F4646"
+                ]
+            )
+        ]
+    ] ;
+    cov:clauseNumber "WOFFHeader" , "appendix-b" .
+
+woff:Woff2Header a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf woff:FileHeader ;
+    rdfs:label "WOFF 2.0 header"@en ;
+    skos:definition "A 48-byte header whose signature is the WOFF 2.0 magic number. It adds the length of the compressed font-data stream. A decoder accepts a header whose reserved field is not zero."@en ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty [ owl:inverseOf woff:signatureInheresIn ] ;
+        owl:someValuesFrom [
+            a owl:Class ;
+            owl:intersectionOf (
+                woff:HeaderSignature
+                [
+                    a owl:Restriction ;
+                    owl:onProperty woff:signatureWord ;
+                    owl:hasValue "0x774F4632"
+                ]
+            )
+        ]
+    ] ;
+    cov:clauseNumber "woff20Header" , "IMT" .
+
+woff:HeaderSignature a owl:Class , gufo:Kind ;
+    rdfs:subClassOf gufo:Quality ;
+    rdfs:label "header signature"@en ;
+    skos:definition "The four-byte magic number that opens a header and selects the container version."@en ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty woff:signatureWord ;
+        owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+        owl:onDataRange xsd:string
+    ] .
+
+woff:signatureInheresIn a owl:ObjectProperty ;
+    rdfs:subPropertyOf gufo:inheresIn ;
+    rdfs:domain woff:HeaderSignature ;
+    rdfs:range woff:FileHeader ;
+    rdfs:label "signature inheres in"@en .
+
+woff:signatureWord a owl:DatatypeProperty ;
+    rdfs:subPropertyOf gufo:hasQualityValue ;
+    rdfs:domain woff:HeaderSignature ;
+    rdfs:range xsd:string ;
+    rdfs:label "signature word"@en ;
+    skos:definition "The hexadecimal spelling of a header signature."@en .
+
+woff:SfntFlavor a owl:Class , gufo:Kind ;
+    rdfs:subClassOf gufo:Quality ;
+    rdfs:label "sfnt flavor"@en ;
+    skos:definition "The sfnt version tag copied into the header. TrueType, CFF, and a font collection are three named tags. Another tag is not by itself an error in the container."@en ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty woff:flavorTag ;
+        owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+        owl:onDataRange xsd:string
+    ] ;
+    cov:clauseNumber "WOFFHeader" , "woff20Header" .
+
+woff:flavorInheresIn a owl:ObjectProperty ;
+    rdfs:subPropertyOf gufo:inheresIn ;
+    rdfs:domain woff:SfntFlavor ;
+    rdfs:range woff:FileHeader ;
+    rdfs:label "flavor inheres in"@en .
+
+woff:flavorTag a owl:DatatypeProperty ;
+    rdfs:subPropertyOf gufo:hasQualityValue ;
+    rdfs:domain woff:SfntFlavor ;
+    rdfs:range xsd:string ;
+    rdfs:label "flavor tag"@en .
+
+woff:trueTypeFlavor a woff:SfntFlavor ;
+    woff:flavorTag "0x00010000" ;
+    rdfs:label "TrueType flavor"@en .
+
+woff:cffFlavor a woff:SfntFlavor ;
+    woff:flavorTag "0x4F54544F" ;
+    rdfs:label "CFF flavor"@en .
+
+woff:collectionFlavor a woff:SfntFlavor ;
+    woff:flavorTag "0x74746366" ;
+    rdfs:label "collection flavor"@en .
+
+# ---------------------------------------------------------------------------
+# Directories, tables, and the two compression layouts
+# ---------------------------------------------------------------------------
+
+woff:hasTableDirectory a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain woff:WoffFile ;
+    rdfs:range woff:TableDirectory ;
+    rdfs:label "has table directory"@en .
+
+woff:TableDirectory a owl:Class , gufo:Kind ;
+    rdfs:subClassOf gufo:FunctionalComplex ;
+    rdfs:label "table directory"@en ;
+    skos:definition "The block of directory entries that follows the header. Each entry names one font table. WOFF 1.0 sorts entries by ascending tag. WOFF 2.0 stores them in the order the compressed stream was built, and a decoder sorts the restored directory."@en ;
+    cov:clauseNumber "TableDirectory" , "table_dir_format" , "font_directory" .
+
+woff:hasDirectoryEntry a owl:ObjectProperty ;
+    rdfs:domain woff:TableDirectory ;
+    rdfs:range woff:TableDirectoryEntry ;
+    rdfs:label "has directory entry"@en .
+
+woff:TableDirectoryEntry a owl:Class , gufo:Kind ;
+    rdfs:subClassOf gufo:FunctionalComplex ;
+    rdfs:label "table directory entry"@en ;
+    skos:definition "One directory record for one font table, including the table's original length."@en .
+
+woff:Woff1TableDirectoryEntry a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf woff:TableDirectoryEntry ;
+    owl:disjointWith woff:Woff2TableDirectoryEntry ;
+    rdfs:label "WOFF 1.0 directory entry"@en ;
+    skos:definition "A directory record with a tag, an offset, a compressed length, an original length, and the checksum of the uncompressed table. The compressed length is never greater than the original length."@en ;
+    cov:clauseNumber "TableDirectory" .
+
+woff:Woff2TableDirectoryEntry a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf woff:TableDirectoryEntry ;
+    rdfs:label "WOFF 2.0 directory entry"@en ;
+    skos:definition "A directory record with flags, an optional explicit tag, an original length, and a transformed length when a preprocess was applied. Bits 0 to 5 index a known tag, or 63 when the tag is stored explicitly. Bits 6 and 7 are the preprocess version."@en ;
+    cov:clauseNumber "table_dir_format" .
+
+woff:PackagedFontTable a owl:Class , gufo:Kind ;
+    rdfs:subClassOf gufo:FunctionalComplex ;
+    owl:disjointWith woff:PreprocessedTable ;
+    rdfs:label "packaged font table"@en ;
+    skos:definition "Font-table bytes carried in the container without a WOFF preprocess. Their sfnt meaning is the cited Open Font Format table of the same tag. This class does not restate that table."@en .
+
+woff:Woff1PackagedTable a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf woff:PackagedFontTable ;
+    rdfs:label "WOFF 1.0 packaged table"@en ;
+    skos:definition "One font table stored after the WOFF 1.0 directory, on a four-byte boundary. It is zlib-compressed, or stored uncompressed when compression would not shrink it. A decoder that cannot inflate it rejects the file."@en ;
+    cov:clauseNumber "DataTables" .
+
+woff:Woff2CompressedFontData a owl:Class , gufo:Kind ;
+    rdfs:subClassOf gufo:FunctionalComplex ;
+    rdfs:label "WOFF 2.0 compressed font data"@en ;
+    skos:definition "The single Brotli stream that holds every font table of a WOFF 2.0 file, in directory order, with no extra bytes between tables. The sum of original lengths and transformed lengths equals the inflated stream."@en ;
+    cov:clauseNumber "table_format" .
+
+woff:hasCompressedFontData a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain woff:Woff2File ;
+    rdfs:range woff:Woff2CompressedFontData ;
+    rdfs:label "has compressed font data"@en .
+
+woff:PreprocessedTable a owl:Class , gufo:Kind ;
+    rdfs:subClassOf gufo:FunctionalComplex ;
+    rdfs:label "preprocessed table"@en ;
+    skos:definition "A font table whose bytes in the WOFF 2.0 stream are not the Open Font Format bytes. A decoder rebuilds those bytes. The rebuilt table is the cited Open Font Format table, not this class."@en .
+
+woff:TransformedGlyfTable a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf woff:PreprocessedTable ;
+    owl:disjointWith woff:TransformedLocaTable , woff:TransformedHmtxTable ;
+    rdfs:label "transformed glyf table"@en ;
+    skos:definition "A glyf table stored under preprocess version 0, which drops redundant glyph fields. Preprocess version 3 leaves the glyf bytes unchanged and is not this class."@en ;
+    cov:clauseNumber "glyf_table_format" .
+
+woff:TransformedLocaTable a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf woff:PreprocessedTable ;
+    owl:disjointWith woff:TransformedHmtxTable ;
+    rdfs:label "transformed loca table"@en ;
+    skos:definition "A loca directory entry that records the size needed to rebuild the table and consumes no bytes of the compressed stream. It is paired with a glyf entry."@en ;
+    cov:clauseNumber "loca_table_format" .
+
+woff:TransformedHmtxTable a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf woff:PreprocessedTable ;
+    rdfs:label "transformed hmtx table"@en ;
+    skos:definition "An hmtx table stored with left-side bearings factored out of repeated advance widths. The rebuilt metrics are the cited Open Font Format hmtx table."@en ;
+    cov:clauseNumber "hmtx_table_format" .
+
+woff:hasCollectionDirectory a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain woff:Woff2Collection ;
+    rdfs:range woff:CollectionDirectory ;
+    rdfs:label "has collection directory"@en .
+
+woff:CollectionDirectory a owl:Class , gufo:Kind ;
+    rdfs:subClassOf gufo:FunctionalComplex ;
+    rdfs:label "collection directory"@en ;
+    skos:definition "The block that follows the table directory when the input is a font collection. It records the collection header version, the number of fonts, and one entry per font. Each entry points at shared table-directory rows rather than repeating table bytes."@en ;
+    cov:clauseNumber "collection_dir_format" , "font_directory" .
+
+# ---------------------------------------------------------------------------
+# Data values
+# ---------------------------------------------------------------------------
+
+woff:WoffDataValue a owl:Class , gufo:AbstractIndividualType ;
+    rdfs:subClassOf gufo:AbstractIndividual ;
+    rdfs:label "WOFF data value"@en ;
+    skos:definition "A numeric value used in a header, a directory, or a preprocess. Multi-byte values are big-endian."@en ;
+    cov:clauseNumber "DataTypes" .
+
+woff:UInt8Value a owl:Class , gufo:AbstractIndividualType ;
+    rdfs:subClassOf woff:WoffDataValue ;
+    rdfs:label "UInt8 value"@en ;
+    skos:definition "An unsigned integer stored in one byte."@en ;
+    cov:clauseNumber "DataTypes" .
+
+woff:UInt16Value a owl:Class , gufo:AbstractIndividualType ;
+    rdfs:subClassOf woff:WoffDataValue ;
+    rdfs:label "UInt16 value"@en ;
+    skos:definition "An unsigned integer stored in two big-endian bytes."@en ;
+    cov:clauseNumber "DataTypes" , "OverallStructure" .
+
+woff:Int16Value a owl:Class , gufo:AbstractIndividualType ;
+    rdfs:subClassOf woff:WoffDataValue ;
+    rdfs:label "Int16 value"@en ;
+    skos:definition "A signed integer stored in two big-endian bytes, two's complement."@en ;
+    cov:clauseNumber "DataTypes" .
+
+woff:UInt32Value a owl:Class , gufo:AbstractIndividualType ;
+    rdfs:subClassOf woff:WoffDataValue ;
+    rdfs:label "UInt32 value"@en ;
+    skos:definition "An unsigned integer stored in four big-endian bytes."@en ;
+    cov:clauseNumber "OverallStructure" .
+
+woff:Encoded255UInt16 a owl:Class , gufo:AbstractIndividualType ;
+    rdfs:subClassOf woff:WoffDataValue ;
+    rdfs:label "255UInt16 encoding"@en ;
+    skos:definition "A variable-length spelling of an unsigned integer from 0 through 65535. Several spellings can denote one integer, and a decoder accepts each of them."@en ;
+    cov:clauseNumber "255UInt16" .
+
+woff:UIntBase128 a owl:Class , gufo:AbstractIndividualType ;
+    rdfs:subClassOf woff:WoffDataValue ;
+    rdfs:label "UIntBase128 encoding"@en ;
+    skos:definition "A base-128 spelling of an unsigned integer up to 2^32-1. A decoder rejects a leading zero byte, a sequence longer than five bytes, or a value past that range."@en ;
+    cov:clauseNumber "UIntBase128" .
+
+[ a owl:AllDisjointClasses ;
+  owl:members (
+    woff:UInt8Value woff:UInt16Value woff:Int16Value woff:UInt32Value
+    woff:Encoded255UInt16 woff:UIntBase128
+  ) ] .
+
+# ---------------------------------------------------------------------------
+# Metadata and private data
+# ---------------------------------------------------------------------------
+
+woff:hasMetadataBlock a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain woff:WoffFile ;
+    rdfs:range woff:ExtendedMetadataBlock ;
+    rdfs:label "has metadata block"@en .
+
+woff:ExtendedMetadataBlock a owl:Class , gufo:Kind ;
+    rdfs:subClassOf gufo:FunctionalComplex ;
+    rdfs:label "extended metadata block"@en ;
+    skos:definition "An optional compressed block of XML metadata. Its presence does not change font loading. Invalid metadata is ignored. WOFF 1.0 compresses it with zlib and WOFF 2.0 compresses it with Brotli."@en ;
+    cov:clauseNumber "Metadata" .
+
+woff:Woff1MetadataBlock a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf woff:ExtendedMetadataBlock ;
+    owl:disjointWith woff:Woff2MetadataBlock ;
+    rdfs:label "WOFF 1.0 metadata block"@en ;
+    skos:definition "A metadata block stored with zlib, immediately after the last font table, on a four-byte boundary."@en ;
+    cov:clauseNumber "Metadata" .
+
+woff:Woff2MetadataBlock a owl:Class , gufo:SubKind ;
+    rdfs:subClassOf woff:ExtendedMetadataBlock ;
+    rdfs:label "WOFF 2.0 metadata block"@en ;
+    skos:definition "A metadata block stored with Brotli, immediately after the compressed font-data stream, on a four-byte boundary. The XML is the same vocabulary as WOFF 1.0."@en ;
+    cov:clauseNumber "Metadata" .
+
+woff:hasPrivateData a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain woff:WoffFile ;
+    rdfs:range woff:PrivateDataBlock ;
+    rdfs:label "has private data"@en .
+
+woff:PrivateDataBlock a owl:Class , gufo:Kind ;
+    rdfs:subClassOf gufo:FunctionalComplex ;
+    rdfs:label "private data block"@en ;
+    skos:definition "An optional final block of arbitrary bytes on a four-byte boundary. Its content has no public format and does not affect loading. It ends where the file ends."@en ;
+    cov:clauseNumber "Private" .
+
+woff:ExtendedMetadataDocument a owl:Class , gufo:Kind ;
+    rdfs:subClassOf gufo:FunctionalComplex ;
+    rdfs:label "extended metadata document"@en ;
+    skos:definition "The inflated metadata: a well-formed UTF-8 XML document with one metadata root. It is the document an XML processor would read, under constraints this vocabulary adds, and it is not declared to be an XML document."@en ;
+    rdfs:subClassOf [
+        a owl:Restriction ;
+        owl:onProperty woff:hasRootElement ;
+        owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+        owl:onClass woff:MetadataRootElement
+    ] ;
+    cov:clauseNumber "Metadata" .
+
+woff:hasRootElement a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain woff:ExtendedMetadataDocument ;
+    rdfs:range woff:MetadataRootElement ;
+    rdfs:label "has root element"@en .
+
+woff:MetadataElement a owl:Class , gufo:Kind ;
+    rdfs:subClassOf gufo:FunctionalComplex ;
+    rdfs:label "metadata element"@en ;
+    skos:definition "An element of the WOFF metadata vocabulary. The schema declares the element types, and a document holds elements of those types."@en ;
+    cov:clauseNumber "Metadata" .
+
+woff:MetadataElementType a owl:Class , gufo:Type ;
+    gufo:categorizes woff:MetadataElement ;
+    rdfs:label "metadata element type"@en ;
+    skos:definition "A type in the metadata schema. Each type categorizes metadata elements, and each specific type is also a class of those elements."@en ;
+    cov:clauseNumber "Metadata" .
+
+woff:hasMetadataChild a owl:ObjectProperty ;
+    rdfs:domain woff:MetadataElement ;
+    rdfs:range woff:MetadataElement ;
+    rdfs:label "has metadata child"@en ;
+    skos:definition "Relates a metadata element to an element directly inside it. First-level children of the root may occur in any order."@en .
+
+woff:MetadataRootElement a owl:Class , gufo:SubKind , woff:MetadataElementType ;
+    rdfs:subClassOf woff:MetadataElement ;
+    rdfs:label "metadata root"@en ;
+    skos:definition "The required root element. Its version attribute is required. Each of uniqueid, vendor, credits, description, license, copyright, trademark, and licensee occurs at most once. Extension elements may repeat."@en ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty [ owl:inverseOf woff:versionInheresIn ] ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass woff:MetadataVersion ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty woff:hasMetadataChild ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass woff:UniqueIdElement ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty woff:hasMetadataChild ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass woff:VendorElement ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty woff:hasMetadataChild ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass woff:CreditsElement ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty woff:hasMetadataChild ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass woff:DescriptionElement ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty woff:hasMetadataChild ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass woff:LicenseElement ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty woff:hasMetadataChild ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass woff:CopyrightElement ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty woff:hasMetadataChild ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass woff:TrademarkElement ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty woff:hasMetadataChild ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass woff:LicenseeElement ] ;
+    cov:clauseNumber "Metadata" .
+
+woff:UniqueIdElement a owl:Class , gufo:SubKind , woff:MetadataElementType ;
+    rdfs:subClassOf woff:MetadataElement ;
+    rdfs:label "uniqueid element"@en ;
+    skos:definition "An empty element that carries one vendor identifier string. It is a child of the metadata root. The string is not required to be an XML ID and is not certified unique by a registry."@en ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty [ owl:inverseOf woff:hasMetadataChild ] ; owl:someValuesFrom woff:MetadataRootElement ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty [ owl:inverseOf woff:identifierInheresIn ] ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass woff:IdentifierString ] ;
+    cov:clauseNumber "Metadata" .
+
+woff:VendorElement a owl:Class , gufo:SubKind , woff:MetadataElementType ;
+    rdfs:subClassOf woff:MetadataElement ;
+    rdfs:label "vendor element"@en ;
+    skos:definition "An empty element naming the font vendor. It is a child of the metadata root. The name is required. A URL, a text direction, and a class token list are optional."@en ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty [ owl:inverseOf woff:hasMetadataChild ] ; owl:someValuesFrom woff:MetadataRootElement ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty [ owl:inverseOf woff:nameInheresIn ] ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass woff:PartyName ] ;
+    cov:clauseNumber "Metadata" .
+
+woff:CreditsElement a owl:Class , gufo:SubKind , woff:MetadataElementType ;
+    rdfs:subClassOf woff:MetadataElement ;
+    rdfs:label "credits element"@en ;
+    skos:definition "An optional child of the metadata root that holds at least one credit record."@en ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty [ owl:inverseOf woff:hasMetadataChild ] ; owl:someValuesFrom woff:MetadataRootElement ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty woff:hasMetadataChild ; owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass woff:CreditElement ] ;
+    cov:clauseNumber "Metadata" .
+
+woff:CreditElement a owl:Class , gufo:SubKind , woff:MetadataElementType ;
+    rdfs:subClassOf woff:MetadataElement ;
+    rdfs:label "credit element"@en ;
+    skos:definition "An empty credit record and a child of the credits element. The credited name is required. A URL and a role are optional."@en ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty [ owl:inverseOf woff:hasMetadataChild ] ; owl:someValuesFrom woff:CreditsElement ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty [ owl:inverseOf woff:nameInheresIn ] ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass woff:PartyName ] ;
+    cov:clauseNumber "Metadata" .
+
+woff:DescriptionElement a owl:Class , gufo:SubKind , woff:MetadataElementType ;
+    rdfs:subClassOf woff:MetadataElement ;
+    rdfs:label "description element"@en ;
+    skos:definition "An optional child of the metadata root that describes the font. It is localized with at least one text child."@en ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty [ owl:inverseOf woff:hasMetadataChild ] ; owl:someValuesFrom woff:MetadataRootElement ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty woff:hasMetadataChild ; owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass woff:TextElement ] ;
+    cov:clauseNumber "Metadata" .
+
+woff:LicenseElement a owl:Class , gufo:SubKind , woff:MetadataElementType ;
+    rdfs:subClassOf woff:MetadataElement ;
+    rdfs:label "license element"@en ;
+    skos:definition "An optional child of the metadata root for licensing information. It may be empty, unlike the other localized elements."@en ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty [ owl:inverseOf woff:hasMetadataChild ] ; owl:someValuesFrom woff:MetadataRootElement ] ;
+    cov:clauseNumber "Metadata" .
+
+woff:CopyrightElement a owl:Class , gufo:SubKind , woff:MetadataElementType ;
+    rdfs:subClassOf woff:MetadataElement ;
+    rdfs:label "copyright element"@en ;
+    skos:definition "An optional child of the metadata root for a copyright notice, localized with at least one text child."@en ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty [ owl:inverseOf woff:hasMetadataChild ] ; owl:someValuesFrom woff:MetadataRootElement ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty woff:hasMetadataChild ; owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass woff:TextElement ] ;
+    cov:clauseNumber "Metadata" .
+
+woff:TrademarkElement a owl:Class , gufo:SubKind , woff:MetadataElementType ;
+    rdfs:subClassOf woff:MetadataElement ;
+    rdfs:label "trademark element"@en ;
+    skos:definition "An optional child of the metadata root for a trademark notice, localized with at least one text child."@en ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty [ owl:inverseOf woff:hasMetadataChild ] ; owl:someValuesFrom woff:MetadataRootElement ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty woff:hasMetadataChild ; owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass woff:TextElement ] ;
+    cov:clauseNumber "Metadata" .
+
+woff:LicenseeElement a owl:Class , gufo:SubKind , woff:MetadataElementType ;
+    rdfs:subClassOf woff:MetadataElement ;
+    rdfs:label "licensee element"@en ;
+    skos:definition "An empty optional child of the metadata root naming a licensee. The name is required."@en ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty [ owl:inverseOf woff:hasMetadataChild ] ; owl:someValuesFrom woff:MetadataRootElement ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty [ owl:inverseOf woff:nameInheresIn ] ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass woff:PartyName ] ;
+    cov:clauseNumber "Metadata" .
+
+woff:ExtensionElement a owl:Class , gufo:SubKind , woff:MetadataElementType ;
+    rdfs:subClassOf woff:MetadataElement ;
+    rdfs:label "extension element"@en ;
+    skos:definition "A child of the metadata root that carries vendor metadata outside the named elements. It may repeat, and it holds at least one item."@en ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty [ owl:inverseOf woff:hasMetadataChild ] ; owl:someValuesFrom woff:MetadataRootElement ] ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty woff:hasMetadataChild ; owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass woff:ExtensionItem ] ;
+    cov:clauseNumber "Metadata" .
+
+woff:ExtensionItem a owl:Class , gufo:SubKind , woff:MetadataElementType ;
+    rdfs:subClassOf woff:MetadataElement ;
+    rdfs:label "extension item"@en ;
+    skos:definition "One entry inside an extension element. The entry has a name and a value. Those two strings are not given further element classes here."@en ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty [ owl:inverseOf woff:hasMetadataChild ] ; owl:someValuesFrom woff:ExtensionElement ] ;
+    cov:clauseNumber "Metadata" .
+
+woff:TextElement a owl:Class , gufo:SubKind , woff:MetadataElementType ;
+    rdfs:subClassOf woff:MetadataElement ;
+    rdfs:label "text element"@en ;
+    skos:definition "A localized string. It may carry a language tag and may contain div and span children. An omitted language tag is one of the display fallbacks."@en ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty woff:hasLanguageTag ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass woff:MetadataLanguageTag ] ;
+    cov:clauseNumber "Metadata" .
+
+woff:DivElement a owl:Class , gufo:SubKind , woff:MetadataElementType ;
+    rdfs:subClassOf woff:MetadataElement ;
+    rdfs:label "div element"@en ;
+    skos:definition "A block child allowed inside a text element."@en ;
+    cov:clauseNumber "Metadata" .
+
+woff:SpanElement a owl:Class , gufo:SubKind , woff:MetadataElementType ;
+    rdfs:subClassOf woff:MetadataElement ;
+    rdfs:label "span element"@en ;
+    skos:definition "An inline child allowed inside a text element."@en ;
+    cov:clauseNumber "Metadata" .
+
+[ a owl:AllDisjointClasses ;
+  owl:members (
+    woff:MetadataRootElement woff:UniqueIdElement woff:VendorElement
+    woff:CreditsElement woff:CreditElement woff:DescriptionElement
+    woff:LicenseElement woff:CopyrightElement woff:TrademarkElement
+    woff:LicenseeElement woff:ExtensionElement woff:ExtensionItem woff:TextElement
+    woff:DivElement woff:SpanElement
+  ) ] .
+
+woff:MetadataVersion a owl:Class , gufo:Kind ;
+    rdfs:subClassOf gufo:Quality ;
+    rdfs:label "metadata version"@en ;
+    skos:definition "The required version of the metadata root. The edition's value is 1.0."@en ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty woff:versionWord ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:string ] .
+
+woff:versionInheresIn a owl:ObjectProperty ;
+    rdfs:subPropertyOf gufo:inheresIn ;
+    rdfs:domain woff:MetadataVersion ;
+    rdfs:range woff:MetadataRootElement ;
+    rdfs:label "version inheres in"@en .
+
+woff:versionWord a owl:DatatypeProperty ;
+    rdfs:subPropertyOf gufo:hasQualityValue ;
+    rdfs:domain woff:MetadataVersion ;
+    rdfs:range xsd:string ;
+    rdfs:label "version word"@en .
+
+woff:IdentifierString a owl:Class , gufo:Kind ;
+    rdfs:subClassOf gufo:Quality ;
+    rdfs:label "identifier string"@en ;
+    skos:definition "The required identifier of a uniqueid element."@en ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty woff:identifierWord ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:string ] .
+
+woff:identifierInheresIn a owl:ObjectProperty ;
+    rdfs:subPropertyOf gufo:inheresIn ;
+    rdfs:domain woff:IdentifierString ;
+    rdfs:range woff:UniqueIdElement ;
+    rdfs:label "identifier inheres in"@en .
+
+woff:identifierWord a owl:DatatypeProperty ;
+    rdfs:subPropertyOf gufo:hasQualityValue ;
+    rdfs:domain woff:IdentifierString ;
+    rdfs:range xsd:string ;
+    rdfs:label "identifier word"@en .
+
+woff:PartyName a owl:Class , gufo:Kind ;
+    rdfs:subClassOf gufo:Quality ;
+    rdfs:label "party name"@en ;
+    skos:definition "The required name of a vendor, a credit, or a licensee."@en ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty woff:nameWord ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:string ] .
+
+woff:nameInheresIn a owl:ObjectProperty ;
+    rdfs:subPropertyOf gufo:inheresIn ;
+    rdfs:domain woff:PartyName ;
+    rdfs:range woff:MetadataElement ;
+    rdfs:label "name inheres in"@en .
+
+woff:nameWord a owl:DatatypeProperty ;
+    rdfs:subPropertyOf gufo:hasQualityValue ;
+    rdfs:domain woff:PartyName ;
+    rdfs:range xsd:string ;
+    rdfs:label "name word"@en .
+
+woff:MetadataLanguageTag a owl:Class , gufo:AbstractIndividualType ;
+    rdfs:subClassOf gufo:AbstractIndividual ;
+    rdfs:label "metadata language tag"@en ;
+    skos:definition "A language tag on a text element, carried as xml:lang. A lang attribute in no namespace is accepted on older content and treated as the same tag. The tag is not a metadata element."@en ;
+    cov:clauseNumber "Metadata" .
+
+woff:hasLanguageTag a owl:ObjectProperty ;
+    rdfs:domain woff:TextElement ;
+    rdfs:range woff:MetadataLanguageTag ;
+    rdfs:label "has language tag"@en .
+
+woff:TextDirection a owl:Class , gufo:AbstractIndividualType ;
+    rdfs:subClassOf gufo:AbstractIndividual ;
+    owl:oneOf ( woff:leftToRight woff:rightToLeft ) ;
+    rdfs:label "text direction"@en ;
+    skos:definition "The optional dir value of a metadata element. The two values are left to right and right to left. An omitted dir is left to right; that default is not inferred."@en ;
+    cov:clauseNumber "Metadata" .
+
+woff:leftToRight a woff:TextDirection ;
+    rdfs:label "left to right"@en .
+
+woff:rightToLeft a woff:TextDirection ;
+    rdfs:label "right to left"@en .
+
+woff:hasTextDirection a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain woff:MetadataElement ;
+    rdfs:range woff:TextDirection ;
+    rdfs:label "has text direction"@en .
+
+woff:immediatelyFollowedBy a owl:ObjectProperty ;
+    rdfs:domain woff:TableDirectoryEntry ;
+    rdfs:range woff:TableDirectoryEntry ;
+    rdfs:label "immediately followed by"@en ;
+    skos:definition "Relates a directory entry to the entry that occupies the next position. In a collection, the loca entry of a pair is that next entry after glyf."@en ;
+    cov:clauseNumber "table_order" .
+
+woff:MediaType a owl:Class , gufo:AbstractIndividualType ;
+    rdfs:subClassOf gufo:AbstractIndividual ;
+    rdfs:label "media type"@en ;
+    skos:definition "A media type name registered for a WOFF container. The registration draft is cited. This class does not restate the registry."@en ;
+    cov:clauseNumber "appendix-b" , "IMT" .
+
+woff:woff1MediaType a woff:MediaType ;
+    rdfs:label "font/woff"@en ;
+    skos:definition "The media type whose signature is the WOFF 1.0 magic number."@en ;
+    cov:clauseNumber "appendix-b" .
+
+woff:woff2MediaType a woff:MediaType ;
+    rdfs:label "font/woff2"@en ;
+    skos:definition "The media type whose signature is the WOFF 2.0 magic number."@en ;
+    cov:clauseNumber "IMT" .
+
+# The major blocks are different complexes.
+[ a owl:AllDisjointClasses ;
+  owl:members (
+    woff:WoffFile woff:FileHeader woff:TableDirectory woff:TableDirectoryEntry
+    woff:PackagedFontTable woff:Woff2CompressedFontData woff:PreprocessedTable
+    woff:CollectionDirectory woff:ExtendedMetadataBlock woff:PrivateDataBlock
+    woff:ExtendedMetadataDocument woff:MetadataElement
+  ) ] .

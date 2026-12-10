@@ -1,0 +1,73 @@
+@prefix woff: <https://hiltonroscoe.com/ns/gufo/woff#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dc: <http://purl.org/dc/elements/1.1/> .
+
+# Examples for the language module. Imports only the spine. The gate unions
+# this file with ontology/language.ttl. No owl:Class in the woff namespace.
+
+<https://hiltonroscoe.com/ns/gufo/woff#language-abox> a owl:Ontology ;
+    owl:imports <https://hiltonroscoe.com/ns/gufo/woff#> ;
+    dc:title "WOFF container examples"@en ;
+    rdfs:comment "One WOFF 1.0 file, one WOFF 2.0 single font, and one metadata document. The WOFF 2.0 example is not a collection, so it has no collection directory and no reserved-field literal."@en .
+
+woff:sampleWoff1 a woff:Woff1File ;
+    rdfs:label "sample WOFF 1.0 file"@en ;
+    woff:hasHeader woff:sampleWoff1Header ;
+    woff:hasTableDirectory woff:sampleWoff1Directory .
+
+woff:sampleWoff1Header a woff:Woff1Header ;
+    rdfs:label "sample WOFF 1.0 header"@en .
+
+woff:sampleWoff1Signature a woff:HeaderSignature ;
+    rdfs:label "sample WOFF 1.0 signature"@en ;
+    woff:signatureInheresIn woff:sampleWoff1Header ;
+    woff:signatureWord "0x774F4646" .
+
+woff:sampleWoff1Directory a woff:TableDirectory ;
+    rdfs:label "sample WOFF 1.0 directory"@en ;
+    woff:hasDirectoryEntry woff:sampleWoff1Entry .
+
+woff:sampleWoff1Entry a woff:Woff1TableDirectoryEntry ;
+    rdfs:label "sample WOFF 1.0 directory entry"@en .
+
+woff:sampleWoff2 a woff:Woff2SingleFont ;
+    rdfs:label "sample WOFF 2.0 single font"@en ;
+    woff:hasHeader woff:sampleWoff2Header ;
+    woff:hasTableDirectory woff:sampleWoff2Directory ;
+    woff:hasCompressedFontData woff:sampleWoff2Stream .
+
+woff:sampleWoff2Header a woff:Woff2Header ;
+    rdfs:label "sample WOFF 2.0 header"@en .
+
+woff:sampleWoff2Signature a woff:HeaderSignature ;
+    rdfs:label "sample WOFF 2.0 signature"@en ;
+    woff:signatureInheresIn woff:sampleWoff2Header ;
+    woff:signatureWord "0x774F4632" .
+
+woff:sampleWoff2Directory a woff:TableDirectory ;
+    rdfs:label "sample WOFF 2.0 directory"@en .
+
+woff:sampleWoff2Stream a woff:Woff2CompressedFontData ;
+    rdfs:label "sample WOFF 2.0 compressed font data"@en .
+
+woff:sampleMetadata a woff:ExtendedMetadataDocument ;
+    rdfs:label "sample extended metadata"@en ;
+    woff:hasRootElement woff:sampleRoot .
+
+woff:sampleRoot a woff:MetadataRootElement ;
+    rdfs:label "sample metadata root"@en ;
+    woff:hasMetadataChild woff:sampleUniqueId .
+
+woff:sampleVersion a woff:MetadataVersion ;
+    rdfs:label "sample metadata version"@en ;
+    woff:versionInheresIn woff:sampleRoot ;
+    woff:versionWord "1.0" .
+
+woff:sampleUniqueId a woff:UniqueIdElement ;
+    rdfs:label "sample uniqueid"@en .
+
+woff:sampleIdentifier a woff:IdentifierString ;
+    rdfs:label "sample identifier"@en ;
+    woff:identifierInheresIn woff:sampleUniqueId ;
+    woff:identifierWord "font-sample" .

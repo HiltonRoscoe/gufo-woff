@@ -1,0 +1,57 @@
+@prefix woff: <https://hiltonroscoe.com/ns/gufo/woff#> .
+@prefix cq: <https://hiltonroscoe.com/ns/gufo/cq#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dc: <http://purl.org/dc/elements/1.1/> .
+
+# The gate executes this file. A negative is cq:form inconsistency or disjoint.
+# A negative entailment, including an expected count of 0, fails the gate.
+<https://hiltonroscoe.com/ns/gufo/woff#foundational-cq> a owl:Ontology ;
+    dc:title "gUFO-WOFF File Format 1.0 and 2.0 Phase 1 competency questions"@en ;
+    rdfs:comment "The spine imports gUFO and markup. A WOFF 1.0 file is a WOFF file. The two container versions are disjoint. A file is not both versions."@en .
+
+<https://hiltonroscoe.com/ns/gufo/woff#cq-sample-is-file> a cq:Question ;
+    cq:id "woff1-file-is-woff-file" ;
+    cq:polarity "positive" ;
+    cq:form "entailment" ;
+    cq:expectedCount 1 ;
+    cq:sparql """
+        PREFIX woff: <https://hiltonroscoe.com/ns/gufo/woff#>
+        ASK { woff:sampleWoff1 a woff:WoffFile }
+        """ .
+
+<https://hiltonroscoe.com/ns/gufo/woff#cq-versions-disjoint> a cq:Question ;
+    cq:id "versions-disjoint" ;
+    cq:polarity "negative" ;
+    cq:form "disjoint" ;
+    cq:left woff:Woff1File ;
+    cq:right woff:Woff2File .
+
+<https://hiltonroscoe.com/ns/gufo/woff#cq-one-version> a cq:Question ;
+    cq:id "one-file-one-version" ;
+    cq:polarity "negative" ;
+    cq:form "inconsistency" ;
+    cq:probe """
+        @prefix woff: <https://hiltonroscoe.com/ns/gufo/woff#> .
+        woff:bothVersions a woff:Woff1File , woff:Woff2File .
+        """ .
+
+<https://hiltonroscoe.com/ns/gufo/woff#cq-imports-gufo> a cq:Question ;
+    cq:id "imports-gufo" ;
+    cq:polarity "positive" ;
+    cq:form "entailment" ;
+    cq:expectedCount 1 ;
+    cq:sparql """
+        PREFIX owl: <http://www.w3.org/2002/07/owl#>
+        ASK { <https://hiltonroscoe.com/ns/gufo/woff#> owl:imports <http://purl.org/nemo/gufo#> }
+        """ .
+
+<https://hiltonroscoe.com/ns/gufo/woff#cq-imports-markup> a cq:Question ;
+    cq:id "imports-markup" ;
+    cq:polarity "positive" ;
+    cq:form "entailment" ;
+    cq:expectedCount 1 ;
+    cq:sparql """
+        PREFIX owl: <http://www.w3.org/2002/07/owl#>
+        ASK { <https://hiltonroscoe.com/ns/gufo/woff#> owl:imports <https://hiltonroscoe.com/ns/gufo/markup#> }
+        """ .

@@ -1,0 +1,63 @@
+@prefix woff: <https://hiltonroscoe.com/ns/gufo/woff#> .
+@prefix cov: <https://hiltonroscoe.com/ns/gufo/coverage#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dc: <http://purl.org/dc/elements/1.1/> .
+
+<https://hiltonroscoe.com/ns/gufo/woff#> a owl:Ontology ;
+    owl:imports <http://purl.org/nemo/gufo#> , <https://hiltonroscoe.com/ns/gufo/markup#> ;
+    dc:title "gUFO-WOFF File Format 1.0 and 2.0 spine"@en ;
+    rdfs:comment """
+        Phase 1 spine. gUFO and markup are imported. No other ontology is imported.
+        No domain class is declared. Domain classes are in ontology/language.ttl.
+        Alignment is ontology/alignment.ttl. Citation individuals are
+        ontology/references.ttl. The gate does not load the citation module.
+        woff:specQuote is declared and unused. Definitions are original wording.
+        Do not add a gufo:Kind of gufo:Object to give the spine a class.
+
+        Editions modeled here. WOFF File Format 1.0, W3C Recommendation
+        13 December 2012, pinned from the Overview.html that
+        http://dev.w3.org/webfonts/WOFF/spec/ now redirects to.
+        WOFF File Format 2.0, W3C Candidate Recommendation 15 March 2016,
+        https://www.w3.org/TR/2016/CR-WOFF2-20160315/. WOFF 2.0 cites the
+        13 December 2012 edition, which is the WOFF 1.0 edition modeled here,
+        so that citation is this ontology and not an import of another one.
+        The Candidate Recommendation is a normative publication and a host
+        specification. It is not a markup:Recommendation: that subkind is a
+        document issued as a W3C Recommendation.
+
+        Reference rows, before any class in ontology/language.ttl.
+        T1 does not match. Grove, XDM, the function library, and serialization
+        are not incorporated. This spine does not import those IRIs and does
+        not declare classes in those namespaces.
+        T2. RFC 2119, March 1997, is cited. The requirement-level module models
+        BCP 14 (RFC 2119 as clarified by RFC 8174). Citation only. This spine
+        does not import https://hiltonroscoe.com/ns/gufo/markup#requirement-levels.
+        T2. BCP 47, tags and matching, undated in the WOFF 1.0 reference list.
+        https://hiltonroscoe.com/ns/gufo/bcp47# models RFC 5646 (September 2009)
+        and RFC 4647 (September 2006). Citation, and alignsWith for the metadata
+        language tag. This spine does not import that ontology.
+        T2. Well-formed XML, edition not dated. https://hiltonroscoe.com/ns/gufo/xml#
+        models XML 1.0 Fifth Edition, 26 November 2008. Citation, and alignsWith
+        for the metadata document and its elements. Not a subclass of xml1:Element
+        or xml1:Document. This spine does not import that ontology.
+        T4. ISO/IEC 14496-22:2009 and ISO/IEC 14496-22:2015, RFC 1950 (May 1996),
+        Brotli draft-alakuijala-brotli-08 (December 2015),
+        draft-ietf-justfont-toplevel-01 (February 2016), and CSS Fonts Module
+        Level 3 (4 October 2011, informative list, required from the general
+        requirements). No ontology of those editions is imported. Font-table
+        bytes, zlib, Brotli, and the media-type registry stay cited. This
+        module does not declare Open Font Format glyph classes, zlib streams,
+        or Brotli blocks.
+        Publication, formal language, constraint, violation, amends, and alignsWith
+        stay in https://hiltonroscoe.com/ns/gufo/markup#.
+        Clause numbers use https://hiltonroscoe.com/ns/gufo/coverage#clauseNumber, declared below.
+    """@en .
+
+woff:specQuote a owl:AnnotationProperty ;
+    rdfs:label "specification quotation"@en ;
+    rdfs:comment "Local fidelity annotation. Committed files contain zero triples of this property."@en .
+
+# Shared coverage vocabulary. Declared here so this module is OWL 2 DL.
+# This module does not import https://hiltonroscoe.com/ns/gufo/coverage#.
+cov:clauseNumber a owl:AnnotationProperty .

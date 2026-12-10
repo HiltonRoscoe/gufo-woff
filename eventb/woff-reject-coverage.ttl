@@ -1,0 +1,115 @@
+@prefix woff: <https://hiltonroscoe.com/ns/gufo/woff#> .
+@prefix ebcov: <https://hiltonroscoe.com/ns/gufo/eventb-coverage#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dc: <http://purl.org/dc/elements/1.1/> .
+
+# Behavioral sentences of the two WOFF editions.
+# Not part of the reasoned ontology. This document imports the coverage
+# vocabulary and does not import the language module or the spine.
+
+<https://hiltonroscoe.com/ns/gufo/woff#eventb-coverage> a owl:Ontology ;
+    owl:imports <https://hiltonroscoe.com/ns/gufo/eventb-coverage#> ;
+    dc:title "WOFF Event-B coverage"@en ;
+    rdfs:comment "One development for structural rejection, plus classification, shape, and not-imported sentences whose closure document is the language module. The development is eventb/woff-reject/."@en .
+
+woff:EventB-Phase a ebcov:EventBCoverage ;
+    ebcov:clauseNumber "OverallStructure" ;
+    ebcov:clauseNumber "FileStructure" ;
+    ebcov:status "context" ;
+    ebcov:rodinComponent "WoffDecision.buc" ;
+    ebcov:rodinElement "Phase" ;
+    ebcov:rationale "event: none; carrier: none; class: Classification; claim: enumeration presented rejected. Machine state. carrier: none. presented and rejected are not a gUFO class and not an OWL enumeration."@en ;
+    rdfs:label "reject phase"@en .
+
+woff:EventB-reject a ebcov:EventBCoverage ;
+    ebcov:clauseNumber "OverallStructure" ;
+    ebcov:clauseNumber "FileStructure" ;
+    ebcov:status "machine" ;
+    ebcov:rodinComponent "WoffReject.bum" ;
+    ebcov:rodinElement "reject" ;
+    ebcov:guard "phase=presented" ;
+    ebcov:action "phase ≔ rejected" ;
+    ebcov:rationale "event: none; carrier: none; class: Transition; claim: phase=presented and phase=rejected. Overlapping ranges, or bytes outside the named blocks, make the container invalid. The language module declares no event class for that rejection, and this machine does not add one. The file individual is unchanged."@en ;
+    rdfs:label "reject an invalid container"@en .
+
+woff:EventB-reject-flag a ebcov:EventBCoverage ;
+    ebcov:clauseNumber "OverallStructure" ;
+    ebcov:clauseNumber "FileStructure" ;
+    ebcov:status "refinement" ;
+    ebcov:rodinComponent "WoffReject_flag.bum" ;
+    ebcov:rodinElement "reject" ;
+    ebcov:refines "reject" ;
+    ebcov:guard "phase=presented" ;
+    ebcov:action "phase ≔ rejected" ;
+    ebcov:action "ignored ≔ TRUE" ;
+    ebcov:rationale "event: none; carrier: none; class: Transition; claim: phase=presented and phase=rejected. The concrete reject refines the abstract reject and raises the flag."@en ;
+    rdfs:label "reject an invalid container, flag"@en .
+
+woff:EventB-glue a ebcov:EventBCoverage ;
+    ebcov:clauseNumber "OverallStructure" ;
+    ebcov:clauseNumber "FileStructure" ;
+    ebcov:status "refinement" ;
+    ebcov:rodinComponent "WoffReject_flag.bum" ;
+    ebcov:rodinElement "glue" ;
+    ebcov:rationale "event: none; carrier: none; class: Transition; claim: phase=presented and phase=rejected. phase = rejected exactly when ignored is TRUE. phase is retained, so the equality is a gluing invariant. The flag is not a class."@en ;
+    rdfs:label "rejection gluing invariant"@en .
+
+woff:EventB-versions a ebcov:EventBCoverage ;
+    ebcov:clauseNumber "OverallStructure" ;
+    ebcov:clauseNumber "FileStructure" ;
+    ebcov:status "left-in-owl" ;
+    ebcov:subject woff:Woff1File ;
+    ebcov:rationale "event: none; carrier: https://hiltonroscoe.com/ns/gufo/woff#Woff1File; class: Classification; claim: disjoint https://hiltonroscoe.com/ns/gufo/woff#Woff2File. A WOFF 1.0 container and a WOFF 2.0 container are different files. The language module keeps them disjoint. Neither is a subclass of the other."@en ;
+    rdfs:label "two container versions"@en .
+
+woff:EventB-header a ebcov:EventBCoverage ;
+    ebcov:clauseNumber "WOFFHeader" ;
+    ebcov:clauseNumber "woff20Header" ;
+    ebcov:status "left-in-owl" ;
+    ebcov:subject woff:WoffFile ;
+    ebcov:rationale "event: none; carrier: https://hiltonroscoe.com/ns/gufo/woff#WoffFile; class: Classification; claim: cardinality https://hiltonroscoe.com/ns/gufo/woff#hasHeader. A container has one header. The link stays functional in the language module."@en ;
+    rdfs:label "one header"@en .
+
+woff:EventB-signature a ebcov:EventBCoverage ;
+    ebcov:clauseNumber "WOFFHeader" ;
+    ebcov:clauseNumber "woff20Header" ;
+    ebcov:status "left-in-owl" ;
+    ebcov:subject woff:HeaderSignature ;
+    ebcov:rationale "event: none; carrier: https://hiltonroscoe.com/ns/gufo/woff#HeaderSignature; class: Classification; claim: inherence https://hiltonroscoe.com/ns/gufo/woff#signatureInheresIn. The signature is a quality of the header, and the word selects the container version. That inherence stays in the language module."@en ;
+    rdfs:label "header signature"@en .
+
+woff:EventB-metadata a ebcov:EventBCoverage ;
+    ebcov:clauseNumber "Metadata" ;
+    ebcov:status "left-in-owl" ;
+    ebcov:subject woff:MetadataElement ;
+    ebcov:rationale "event: none; carrier: https://hiltonroscoe.com/ns/gufo/woff#MetadataElement; class: Classification; claim: enumeration of the metadata element types. The schema categorizes elements, and each element type is a class of those elements. The powertype stays in the language module."@en ;
+    rdfs:label "metadata element types"@en .
+
+woff:EventB-order a ebcov:EventBCoverage ;
+    ebcov:clauseNumber "table_order" ;
+    ebcov:status "left-in-owl" ;
+    ebcov:subject woff:Woff2Collection ;
+    ebcov:rationale "event: none; carrier: https://hiltonroscoe.com/ns/gufo/woff#Woff2Collection; class: Shape; claim: order glyf then loca. The directory entries of one collection are present together. The shape is not a phase. The order is the node shape CollectionLocaFollowsGlyfShape."@en ;
+    rdfs:label "loca follows glyf"@en .
+
+woff:EventB-glyf a ebcov:EventBCoverage ;
+    ebcov:clauseNumber "ReconstructingGlyhs" ;
+    ebcov:clauseNumber "EmptyGlyph" ;
+    ebcov:clauseNumber "SimpleGlyph" ;
+    ebcov:clauseNumber "CompositeGlyph" ;
+    ebcov:clauseNumber "triplet_decoding" ;
+    ebcov:clauseNumber "glyf_table_format" ;
+    ebcov:clauseNumber "loca_table_format" ;
+    ebcov:clauseNumber "hmtx_table_format" ;
+    ebcov:status "recorded" ;
+    ebcov:rationale "event: none; carrier: none; class: Not imported; claim: not-imported. Rebuilding glyf, loca, or hmtx replaces preprocessed bytes with an Open Font Format table. No ontology of ISO/IEC 14496-22:2009 or of ISO/IEC 14496-22:2015 is imported, so that table is not a carrier. The language module keeps the preprocessed table and does not declare the rebuilt one."@en ;
+    rdfs:label "rebuilt font tables"@en .
+
+woff:EventB-streams a ebcov:EventBCoverage ;
+    ebcov:clauseNumber "DataTables" ;
+    ebcov:clauseNumber "table_format" ;
+    ebcov:clauseNumber "Metadata" ;
+    ebcov:status "recorded" ;
+    ebcov:rationale "event: none; carrier: none; class: Not imported; claim: not-imported. Inflating a per-table zlib block, the single Brotli font stream, or a metadata block yields bytes of the cited compression. No ontology of RFC 1950, May 1996, or of draft-alakuijala-brotli-08 is imported, so those bytes are not a carrier. Rejection of a container whose blocks overlap stays woff:EventB-reject."@en ;
+    rdfs:label "compressed streams"@en .

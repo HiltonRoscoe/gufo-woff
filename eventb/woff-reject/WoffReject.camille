@@ -1,0 +1,24 @@
+machine WoffReject /* A conforming user agent rejects a container whose blocks overlap or whose bytes fall outside those blocks. There is no event class for that rejection. */
+
+sees WoffDecision
+
+variables
+  phase /* Whether the presented container has been rejected. */
+
+invariants
+  @typing_phase phase∈Phase
+
+events
+  event INITIALISATION
+  then
+  @init_phase phase ≔ presented
+  end
+
+  event reject /* Overlap or extraneous bytes make the container invalid. */
+  where
+  @grd_phase phase=presented
+  then
+  @act_phase phase ≔ rejected
+  end
+
+end
