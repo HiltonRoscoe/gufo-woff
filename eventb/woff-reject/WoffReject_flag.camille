@@ -1,0 +1,32 @@
+machine WoffReject_flag /* Superposition. phase is retained. ignored is new. The gluing invariant is phase = rejected exactly when ignored is TRUE. */
+
+refines WoffReject
+
+sees WoffDecision
+
+variables
+  phase /* Retained from WoffReject. */
+  ignored /* The container was rejected. Not a new OWL class. */
+
+invariants
+  @typing_phase phase∈Phase
+  @typing_ignored ignored∈BOOL
+  @glue phase=rejected⇔ignored=TRUE /* Gluing invariant. The flag is the concrete view of rejection. */
+
+events
+  event INITIALISATION
+  then
+  @init_phase phase ≔ presented
+  @init_ignored ignored ≔ FALSE
+  end
+
+  event reject /* Same guard as the abstract reject. Sets the flag. */
+  refines reject
+  where
+  @grd_phase phase=presented
+  then
+  @act_phase phase ≔ rejected
+  @act_flag ignored ≔ TRUE
+  end
+
+end

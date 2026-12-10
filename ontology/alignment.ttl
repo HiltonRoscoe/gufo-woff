@@ -1,0 +1,21 @@
+@prefix woff: <https://hiltonroscoe.com/ns/gufo/woff#> .
+@prefix markup: <https://hiltonroscoe.com/ns/gufo/markup#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dc: <http://purl.org/dc/elements/1.1/> .
+
+# Alignment only. markup:alignsWith is declared in the markup ontology.
+# This module does not declare it, and it does not import XML or BCP 47.
+# A metadata document is not a subclass of an XML document. A language tag
+# on a text element is not a subclass of a BCP 47 language tag.
+
+<https://hiltonroscoe.com/ns/gufo/woff#alignment> a owl:Ontology ;
+    owl:imports <https://hiltonroscoe.com/ns/gufo/woff#> ;
+    dc:title "WOFF alignment"@en ;
+    rdfs:comment "Related constructs whose editions differ. Not a subclass and not an import."@en .
+
+woff:ExtendedMetadataDocument markup:alignsWith <https://hiltonroscoe.com/ns/gufo/xml#Document> .
+
+woff:MetadataElement markup:alignsWith <https://hiltonroscoe.com/ns/gufo/xml#Element> .
+
+woff:MetadataLanguageTag markup:alignsWith <https://hiltonroscoe.com/ns/gufo/bcp47#LanguageTag> .

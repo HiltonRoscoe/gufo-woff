@@ -1,0 +1,205 @@
+@prefix woff: <https://hiltonroscoe.com/ns/gufo/woff#> .
+@prefix cov: <https://hiltonroscoe.com/ns/gufo/coverage#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dc: <http://purl.org/dc/elements/1.1/> .
+
+<https://hiltonroscoe.com/ns/gufo/woff#coverage> a owl:Ontology ;
+    dc:title "gUFO-WOFF File Format 1.0 and 2.0 clause coverage"@en ;
+    rdfs:comment "One registry entry per manifest leaf. Terms are https://hiltonroscoe.com/ns/gufo/coverage#. Not part of the reasoned ontology."@en .
+
+woff:Coverage-W3C-doctype a cov:ClauseCoverage ;
+    cov:clauseNumber "W3C-doctype" ;
+    cov:status "recorded" ;
+    cov:nonAxiomatizationRationale "The document-status banner names the publication date and maturity. The two publication individuals carry that status. The banner adds no container class."@en .
+
+woff:Coverage-abstract a cov:ClauseCoverage ;
+    cov:clauseNumber "abstract" ;
+    cov:status "recorded" ;
+    cov:nonAxiomatizationRationale "The abstract introduces the packaging format. The two language individuals are that introduction. The paragraph adds no container class."@en .
+
+woff:Coverage-status a cov:ClauseCoverage ;
+    cov:clauseNumber "status" ;
+    cov:status "recorded" ;
+    cov:nonAxiomatizationRationale "The status section is the W3C process banner for the pinned edition. The publication individuals carry the maturity. The banner adds no container class."@en .
+
+woff:Coverage-toc a cov:ClauseCoverage ;
+    cov:clauseNumber "toc" ;
+    cov:status "recorded" ;
+    cov:nonAxiomatizationRationale "The WOFF 1.0 contents list names the sections. The clause manifest is that list. It adds no container class."@en .
+
+woff:Coverage-toc-head a cov:ClauseCoverage ;
+    cov:clauseNumber "toc-head" ;
+    cov:status "recorded" ;
+    cov:nonAxiomatizationRationale "The WOFF 2.0 contents list names the sections. The clause manifest is that list. It adds no container class."@en .
+
+woff:Coverage-Introduction a cov:ClauseCoverage ;
+    cov:clauseNumber "Introduction" ;
+    cov:status "encoded" ;
+    cov:addressedBy woff:WoffLanguage .
+
+woff:Coverage-Notation a cov:ClauseCoverage ;
+    cov:clauseNumber "Notation" ;
+    cov:status "recorded" ;
+    cov:nonAxiomatizationRationale "The uppercase keywords are defined by the cited RFC 2119, March 1997. The requirement-level module models BCP 14 (RFC 2119 as clarified by RFC 8174). This spine does not import that module and does not restate the keyword table."@en .
+
+woff:Coverage-General a cov:ClauseCoverage ;
+    cov:clauseNumber "General" ;
+    cov:status "encoded" ;
+    cov:addressedBy woff:linkedFontIsolation .
+
+woff:Coverage-OverallStructure a cov:ClauseCoverage ;
+    cov:clauseNumber "OverallStructure" ;
+    cov:status "encoded" ;
+    cov:addressedBy woff:Woff1File .
+
+woff:Coverage-WOFFHeader a cov:ClauseCoverage ;
+    cov:clauseNumber "WOFFHeader" ;
+    cov:status "encoded" ;
+    cov:addressedBy woff:Woff1Header .
+
+woff:Coverage-TableDirectory a cov:ClauseCoverage ;
+    cov:clauseNumber "TableDirectory" ;
+    cov:status "encoded" ;
+    cov:addressedBy woff:Woff1TableDirectoryEntry .
+
+woff:Coverage-DataTables a cov:ClauseCoverage ;
+    cov:clauseNumber "DataTables" ;
+    cov:status "encoded" ;
+    cov:addressedBy woff:Woff1PackagedTable .
+
+woff:Coverage-Metadata a cov:ClauseCoverage ;
+    cov:clauseNumber "Metadata" ;
+    cov:status "encoded" ;
+    cov:addressedBy woff:ExtendedMetadataBlock .
+
+woff:Coverage-Private a cov:ClauseCoverage ;
+    cov:clauseNumber "Private" ;
+    cov:status "encoded" ;
+    cov:addressedBy woff:PrivateDataBlock .
+
+woff:Coverage-appendix-a a cov:ClauseCoverage ;
+    cov:clauseNumber "appendix-a" ;
+    cov:status "recorded" ;
+    cov:nonAxiomatizationRationale "The appendix is a sample metadata document. The metadata element classes are the schema. The sample adds no class."@en .
+
+woff:Coverage-appendix-b a cov:ClauseCoverage ;
+    cov:clauseNumber "appendix-b" ;
+    cov:status "encoded" ;
+    cov:addressedBy woff:woff1MediaType .
+
+woff:Coverage-changes a cov:ClauseCoverage ;
+    cov:clauseNumber "changes" ;
+    cov:status "recorded" ;
+    cov:nonAxiomatizationRationale "The changelog withdraws an earlier requirement word from the introduction. Metadata well-formedness, compression, and the element schema stay on the metadata classes. The sentence adds no class."@en .
+
+woff:Coverage-normative a cov:ClauseCoverage ;
+    cov:clauseNumber "normative" ;
+    cov:status "recorded" ;
+    cov:nonAxiomatizationRationale "The normative reference list is the set of citation individuals. Those publications are not imported."@en .
+
+woff:Coverage-informative a cov:ClauseCoverage ;
+    cov:clauseNumber "informative" ;
+    cov:status "recorded" ;
+    cov:nonAxiomatizationRationale "The informative reference list is the set of citation individuals. CSS Fonts Module Level 3, 4 October 2011, is on that list and is also required from the general requirements. It is not imported."@en .
+
+woff:Coverage-FileStructure a cov:ClauseCoverage ;
+    cov:clauseNumber "FileStructure" ;
+    cov:status "encoded" ;
+    cov:addressedBy woff:Woff2File .
+
+woff:Coverage-DataTypes a cov:ClauseCoverage ;
+    cov:clauseNumber "DataTypes" ;
+    cov:status "encoded" ;
+    cov:addressedBy woff:WoffDataValue .
+
+woff:Coverage-255UInt16 a cov:ClauseCoverage ;
+    cov:clauseNumber "255UInt16" ;
+    cov:status "encoded" ;
+    cov:addressedBy woff:Encoded255UInt16 .
+
+woff:Coverage-UIntBase128 a cov:ClauseCoverage ;
+    cov:clauseNumber "UIntBase128" ;
+    cov:status "encoded" ;
+    cov:addressedBy woff:UIntBase128 .
+
+woff:Coverage-woff20Header a cov:ClauseCoverage ;
+    cov:clauseNumber "woff20Header" ;
+    cov:status "encoded" ;
+    cov:addressedBy woff:Woff2Header .
+
+woff:Coverage-font_directory a cov:ClauseCoverage ;
+    cov:clauseNumber "font_directory" ;
+    cov:status "encoded" ;
+    cov:addressedBy woff:TableDirectory .
+
+woff:Coverage-table_dir_format a cov:ClauseCoverage ;
+    cov:clauseNumber "table_dir_format" ;
+    cov:status "encoded" ;
+    cov:addressedBy woff:Woff2TableDirectoryEntry .
+
+woff:Coverage-collection_dir_format a cov:ClauseCoverage ;
+    cov:clauseNumber "collection_dir_format" ;
+    cov:status "encoded" ;
+    cov:addressedBy woff:CollectionDirectory .
+
+woff:Coverage-table_format a cov:ClauseCoverage ;
+    cov:clauseNumber "table_format" ;
+    cov:status "encoded" ;
+    cov:addressedBy woff:Woff2CompressedFontData .
+
+woff:Coverage-glyf_table_format a cov:ClauseCoverage ;
+    cov:clauseNumber "glyf_table_format" ;
+    cov:status "encoded" ;
+    cov:addressedBy woff:TransformedGlyfTable .
+
+woff:Coverage-ReconstructingGlyhs a cov:ClauseCoverage ;
+    cov:clauseNumber "ReconstructingGlyhs" ;
+    cov:status "recorded" ;
+    cov:nonAxiomatizationRationale "Rebuilding a glyph record walks flag bits and coordinate words in the preprocessed glyf stream. OWL does not state that bit procedure. The rebuilt outline is a glyf table of the cited ISO/IEC 14496-22 edition, and this ontology does not import an ontology of that edition."@en .
+
+woff:Coverage-EmptyGlyph a cov:ClauseCoverage ;
+    cov:clauseNumber "EmptyGlyph" ;
+    cov:status "recorded" ;
+    cov:nonAxiomatizationRationale "An empty glyph is a fixed pattern of flags in the preprocessed glyf stream. OWL does not state that bit pattern. The rebuilt outline is a glyf table of the cited ISO/IEC 14496-22 edition, and this ontology does not import an ontology of that edition."@en .
+
+woff:Coverage-SimpleGlyph a cov:ClauseCoverage ;
+    cov:clauseNumber "SimpleGlyph" ;
+    cov:status "recorded" ;
+    cov:nonAxiomatizationRationale "A simple glyph is a run of on-curve flags and coordinate deltas in the preprocessed glyf stream. OWL does not state that bit procedure. The rebuilt outline is a glyf table of the cited ISO/IEC 14496-22 edition, and this ontology does not import an ontology of that edition."@en .
+
+woff:Coverage-CompositeGlyph a cov:ClauseCoverage ;
+    cov:clauseNumber "CompositeGlyph" ;
+    cov:status "recorded" ;
+    cov:nonAxiomatizationRationale "A composite glyph is a sequence of component flags and argument words in the preprocessed glyf stream. OWL does not state that bit pattern. The rebuilt outline is a glyf table of the cited ISO/IEC 14496-22 edition, and this ontology does not import an ontology of that edition."@en .
+
+woff:Coverage-triplet_decoding a cov:ClauseCoverage ;
+    cov:clauseNumber "triplet_decoding" ;
+    cov:status "recorded" ;
+    cov:nonAxiomatizationRationale "X and Y coordinates are packed as variable-length triplets. OWL does not state that bit packing. The rebuilt coordinates belong to the cited Open Font Format glyf table, and this ontology does not import an ontology of that edition."@en .
+
+woff:Coverage-loca_table_format a cov:ClauseCoverage ;
+    cov:clauseNumber "loca_table_format" ;
+    cov:status "encoded" ;
+    cov:addressedBy woff:TransformedLocaTable .
+
+woff:Coverage-hmtx_table_format a cov:ClauseCoverage ;
+    cov:clauseNumber "hmtx_table_format" ;
+    cov:status "encoded" ;
+    cov:addressedBy woff:TransformedHmtxTable .
+
+woff:Coverage-table_order a cov:ClauseCoverage ;
+    cov:clauseNumber "table_order" ;
+    cov:status "shacl-encoded" ;
+    cov:shaclValidatedBy woff:CollectionLocaFollowsGlyfShape .
+
+woff:Coverage-IMT a cov:ClauseCoverage ;
+    cov:clauseNumber "IMT" ;
+    cov:status "encoded" ;
+    cov:addressedBy woff:woff2MediaType .
+
+woff:Coverage-security-privacy-considerations a cov:ClauseCoverage ;
+    cov:clauseNumber "security-privacy-considerations" ;
+    cov:status "recorded" ;
+    cov:nonAxiomatizationRationale "The privacy appendix restates that a linked font and a private-data block do not change loading. Those constraints are linked-font isolation and the private-data class. The appendix adds no class."@en .
+

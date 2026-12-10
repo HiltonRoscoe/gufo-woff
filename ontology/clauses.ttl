@@ -1,0 +1,283 @@
+@prefix woff: <https://hiltonroscoe.com/ns/gufo/woff#> .
+@prefix cov: <https://hiltonroscoe.com/ns/gufo/coverage#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dc: <http://purl.org/dc/elements/1.1/> .
+
+<https://hiltonroscoe.com/ns/gufo/woff#clauses> a owl:Ontology ;
+    dc:title "gUFO-WOFF File Format 1.0 and 2.0 clause manifest"@en ;
+    rdfs:comment "Leaf-clause enumeration for the 13 December 2012 Recommendation and the 15 March 2016 Candidate Recommendation. Shared HTML ids are one leaf. Numbers and headings only. Terms are https://hiltonroscoe.com/ns/gufo/coverage#. Not part of the reasoned ontology."@en .
+
+woff:Clause-W3C-doctype a cov:Clause ;
+    cov:clauseNumber "W3C-doctype" ;
+    cov:clauseTitle "Document status banner"@en ;
+    cov:isNormative false ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-abstract a cov:Clause ;
+    cov:clauseNumber "abstract" ;
+    cov:clauseTitle "Abstract"@en ;
+    cov:isNormative false ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-status a cov:Clause ;
+    cov:clauseNumber "status" ;
+    cov:clauseTitle "Status of this document"@en ;
+    cov:isNormative false ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-toc a cov:Clause ;
+    cov:clauseNumber "toc" ;
+    cov:clauseTitle "WOFF 1.0 contents"@en ;
+    cov:isNormative false ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-toc-head a cov:Clause ;
+    cov:clauseNumber "toc-head" ;
+    cov:clauseTitle "WOFF 2.0 contents"@en ;
+    cov:isNormative false ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-Introduction a cov:Clause ;
+    cov:clauseNumber "Introduction" ;
+    cov:clauseTitle "Introduction"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-Notation a cov:Clause ;
+    cov:clauseNumber "Notation" ;
+    cov:clauseTitle "Requirement keywords"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-General a cov:Clause ;
+    cov:clauseNumber "General" ;
+    cov:clauseTitle "Linked font isolation"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-OverallStructure a cov:Clause ;
+    cov:clauseNumber "OverallStructure" ;
+    cov:clauseTitle "WOFF 1.0 file structure"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-WOFFHeader a cov:Clause ;
+    cov:clauseNumber "WOFFHeader" ;
+    cov:clauseTitle "WOFF 1.0 header"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-TableDirectory a cov:Clause ;
+    cov:clauseNumber "TableDirectory" ;
+    cov:clauseTitle "WOFF 1.0 table directory"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-DataTables a cov:Clause ;
+    cov:clauseNumber "DataTables" ;
+    cov:clauseTitle "WOFF 1.0 font tables"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-Metadata a cov:Clause ;
+    cov:clauseNumber "Metadata" ;
+    cov:clauseTitle "Extended metadata"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-Private a cov:Clause ;
+    cov:clauseNumber "Private" ;
+    cov:clauseTitle "Private data"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-appendix-a a cov:Clause ;
+    cov:clauseNumber "appendix-a" ;
+    cov:clauseTitle "Metadata examples"@en ;
+    cov:isNormative false ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-appendix-b a cov:Clause ;
+    cov:clauseNumber "appendix-b" ;
+    cov:clauseTitle "WOFF 1.0 media type"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-changes a cov:Clause ;
+    cov:clauseNumber "changes" ;
+    cov:clauseTitle "Changes"@en ;
+    cov:isNormative false ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-normative a cov:Clause ;
+    cov:clauseNumber "normative" ;
+    cov:clauseTitle "Normative references"@en ;
+    cov:isNormative false ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-informative a cov:Clause ;
+    cov:clauseNumber "informative" ;
+    cov:clauseTitle "Informative references"@en ;
+    cov:isNormative false ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-FileStructure a cov:Clause ;
+    cov:clauseNumber "FileStructure" ;
+    cov:clauseTitle "WOFF 2.0 file structure"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-DataTypes a cov:Clause ;
+    cov:clauseNumber "DataTypes" ;
+    cov:clauseTitle "Data types"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-255UInt16 a cov:Clause ;
+    cov:clauseNumber "255UInt16" ;
+    cov:clauseTitle "255UInt16"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-UIntBase128 a cov:Clause ;
+    cov:clauseNumber "UIntBase128" ;
+    cov:clauseTitle "UIntBase128"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-woff20Header a cov:Clause ;
+    cov:clauseNumber "woff20Header" ;
+    cov:clauseTitle "WOFF 2.0 header"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-font_directory a cov:Clause ;
+    cov:clauseNumber "font_directory" ;
+    cov:clauseTitle "Font directory"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-table_dir_format a cov:Clause ;
+    cov:clauseNumber "table_dir_format" ;
+    cov:clauseTitle "WOFF 2.0 table directory"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-collection_dir_format a cov:Clause ;
+    cov:clauseNumber "collection_dir_format" ;
+    cov:clauseTitle "Collection directory"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-table_format a cov:Clause ;
+    cov:clauseNumber "table_format" ;
+    cov:clauseTitle "Compressed font data"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-glyf_table_format a cov:Clause ;
+    cov:clauseNumber "glyf_table_format" ;
+    cov:clauseTitle "Transformed glyf"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-ReconstructingGlyhs a cov:Clause ;
+    cov:clauseNumber "ReconstructingGlyhs" ;
+    cov:clauseTitle "Glyph record reconstruction"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-EmptyGlyph a cov:Clause ;
+    cov:clauseNumber "EmptyGlyph" ;
+    cov:clauseTitle "Empty glyph decoding"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-SimpleGlyph a cov:Clause ;
+    cov:clauseNumber "SimpleGlyph" ;
+    cov:clauseTitle "Simple glyph decoding"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-CompositeGlyph a cov:Clause ;
+    cov:clauseNumber "CompositeGlyph" ;
+    cov:clauseTitle "Composite glyph decoding"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-triplet_decoding a cov:Clause ;
+    cov:clauseNumber "triplet_decoding" ;
+    cov:clauseTitle "Coordinate triplet decoding"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-loca_table_format a cov:Clause ;
+    cov:clauseNumber "loca_table_format" ;
+    cov:clauseTitle "Transformed loca"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-hmtx_table_format a cov:Clause ;
+    cov:clauseNumber "hmtx_table_format" ;
+    cov:clauseTitle "Transformed hmtx"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-table_order a cov:Clause ;
+    cov:clauseNumber "table_order" ;
+    cov:clauseTitle "Table order"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-IMT a cov:Clause ;
+    cov:clauseNumber "IMT" ;
+    cov:clauseTitle "WOFF 2.0 media type"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+
+woff:Clause-security-privacy-considerations a cov:Clause ;
+    cov:clauseNumber "security-privacy-considerations" ;
+    cov:clauseTitle "Security and privacy"@en ;
+    cov:isNormative true ;
+    cov:owningPhase "P1" ;
+    cov:isLeaf true .
+

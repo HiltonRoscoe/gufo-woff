@@ -1,0 +1,8 @@
+{
+  "title": "WOFF File Format 1.0 and 2.0",
+  "modules": {
+    "foundational": "foundational.ttl",
+    "language": "language.ttl",
+    "alignment": "alignment.ttl"
+  }
+}

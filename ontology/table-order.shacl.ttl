@@ -1,0 +1,27 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix woff: <https://hiltonroscoe.com/ns/gufo/woff#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Table order is not an OWL cardinality. A collection that carries both a
+# transformed glyf entry and a transformed loca entry pairs them.
+
+woff:CollectionLocaFollowsGlyfShape a sh:NodeShape ;
+    sh:targetClass woff:Woff2Collection ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "In a collection, loca immediately follows its glyf entry." ;
+        sh:prefixes [
+            sh:declare [ sh:prefix "woff" ; sh:namespace "https://hiltonroscoe.com/ns/gufo/woff#"^^xsd:anyURI ]
+        ] ;
+        sh:select """
+            SELECT $this
+            WHERE {
+                $this woff:hasTableDirectory ?dir .
+                ?dir woff:hasDirectoryEntry ?glyf .
+                ?glyf a woff:TransformedGlyfTable .
+                ?dir woff:hasDirectoryEntry ?loca .
+                ?loca a woff:TransformedLocaTable .
+                FILTER NOT EXISTS { ?glyf woff:immediatelyFollowedBy ?loca }
+            }
+        """
+    ] .

@@ -1,0 +1,64 @@
+@prefix woff: <https://hiltonroscoe.com/ns/gufo/woff#> .
+@prefix cit: <https://hiltonroscoe.com/ns/gufo/citation#> .
+@prefix markup: <https://hiltonroscoe.com/ns/gufo/markup#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dc: <http://purl.org/dc/elements/1.1/> .
+
+# Citation records. Not loaded by the gate. Imports the citation vocabulary
+# and the spine. Does not import the ontologies named by cit:modeledBy.
+
+<https://hiltonroscoe.com/ns/gufo/woff#references> a owl:Ontology ;
+    owl:imports <https://hiltonroscoe.com/ns/gufo/woff#> , <https://hiltonroscoe.com/ns/gufo/citation#> ;
+    dc:title "WOFF citation records"@en ;
+    rdfs:comment "T2 rows name both edition strings. T4 rows are referenced publications with no modeledBy."@en .
+
+# T2. Cited edition is not the modeled edition.
+woff:rfc2119Citation a markup:ReferencedPublication ;
+    rdfs:label "RFC 2119"@en ;
+    cit:citedEdition "RFC 2119, March 1997" ;
+    cit:modeledBy <https://hiltonroscoe.com/ns/gufo/markup#requirement-levels> .
+
+<https://hiltonroscoe.com/ns/gufo/markup#requirement-levels>
+    cit:modeledEdition "BCP 14 (RFC 2119 as clarified by RFC 8174)" .
+
+woff:bcp47Citation a markup:ReferencedPublication ;
+    rdfs:label "BCP 47"@en ;
+    cit:citedEdition "BCP 47 Tags for Identifying Languages and Matching of Language Tags" ;
+    cit:modeledBy <https://hiltonroscoe.com/ns/gufo/bcp47#> .
+
+<https://hiltonroscoe.com/ns/gufo/bcp47#>
+    cit:modeledEdition "RFC 5646 (September 2009) and RFC 4647 (September 2006)" .
+
+woff:xmlCitation a markup:ReferencedPublication ;
+    rdfs:label "well-formed XML"@en ;
+    cit:citedEdition "well-formed XML, edition not dated" ;
+    cit:modeledBy <https://hiltonroscoe.com/ns/gufo/xml#> .
+
+<https://hiltonroscoe.com/ns/gufo/xml#>
+    cit:modeledEdition "XML 1.0 Fifth Edition, 26 November 2008" .
+
+# T4. No ontology of the cited edition is imported.
+woff:off2009Citation a markup:InternationalStandard , markup:ReferencedPublication ;
+    rdfs:label "ISO/IEC 14496-22:2009"@en ;
+    cit:citedEdition "ISO/IEC 14496-22:2009" .
+
+woff:off2015Citation a markup:InternationalStandard , markup:ReferencedPublication ;
+    rdfs:label "ISO/IEC 14496-22:2015"@en ;
+    cit:citedEdition "ISO/IEC 14496-22:2015" .
+
+woff:rfc1950Citation a markup:ReferencedPublication ;
+    rdfs:label "RFC 1950"@en ;
+    cit:citedEdition "RFC 1950, May 1996" .
+
+woff:brotliCitation a markup:ReferencedPublication ;
+    rdfs:label "Brotli draft"@en ;
+    cit:citedEdition "draft-alakuijala-brotli-08, December 2015" .
+
+woff:justfontCitation a markup:ReferencedPublication ;
+    rdfs:label "font top-level type draft"@en ;
+    cit:citedEdition "draft-ietf-justfont-toplevel-01, February 2016" .
+
+woff:cssFontsCitation a markup:ReferencedPublication ;
+    rdfs:label "CSS Fonts Module Level 3"@en ;
+    cit:citedEdition "CSS Fonts Module Level 3, 4 October 2011" .

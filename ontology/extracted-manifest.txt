@@ -1,0 +1,249 @@
+FILE references/CR-WOFF2-20160315.html
+SECTIONS
+title		WOFF File Format 2.0 
+W3C-doctype	title	W3C Candidate Recommendation 15 March 2016 
+abstract	title	Abstract
+status	title	Status of This Document
+toc-head	title	Table of Contents
+Introduction	title	1.&nbsp;Introduction
+Notation	Introduction	1.1 Notational Conventions
+General	title	2.&nbsp;General Requirements
+FileStructure	title	3.&nbsp;Overall file structure and basic data types
+DataTypes	FileStructure	3.1.&nbsp;Data types
+255UInt16	DataTypes	255UInt16 Data Type
+UIntBase128	DataTypes	UIntBase128 Data Type
+woff20Header	FileStructure	3.2.&nbsp;WOFF2 Header
+font_directory	title	4.&nbsp;Font directory
+table_dir_format	font_directory	4.1.&nbsp;Table directory format
+collection_dir_format	font_directory	4.2.&nbsp;Collection directory format
+table_format	title	5.&nbsp;Compressed data format
+glyf_table_format	table_format	5.1.&nbsp;Transformed  glyf  table format
+ReconstructingGlyhs	glyf_table_format	Reconstruction of Glyph Records
+EmptyGlyph	glyf_table_format	Decoding of Empty Glyphs
+SimpleGlyph	glyf_table_format	Decoding of Simple Glyphs
+CompositeGlyph	glyf_table_format	Decoding of Composite Glyphs
+triplet_decoding	table_format	5.2.&nbsp;Decoding of variable-length X and Y coordinates
+loca_table_format	table_format	5.3.&nbsp;Transformed  loca  table format
+hmtx_table_format	table_format	5.4.&nbsp;Transformed  hmtx  table format
+table_order	table_format	5.5.&nbsp;Table order constraints
+Metadata	title	6.&nbsp;Extended Metadata Block
+Private	title	7.&nbsp;Private Data Block
+IMT	title	Appendix A: Internet Media Type Registration
+changes	title	Appendix B: Changes
+security-privacy-considerations	title	Appendix C. Considerations for Security and Privacy
+References	title	References
+normative	References	Normative References
+informative	References	Informative References
+PRODUCTIONS
+PROVISIONS
+Notation	MUST	The all-uppercase key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 [ RFC2119 ].
+General	MUST NOT	In particular, such linked fonts are only available to the documents that reference them; they MUST NOT be made available to other applications or documents on the user's system .
+FileStructure	MUST NOT	Except for padding with a maximum of three null bytes in places where 4-byte alignment of a table length or block offset is specified, there MUST NOT be any extraneous data between the data blocks or WOFF2 header and table directory, or beyond the last such block or table .
+FileStructure	MUST	If such extraneous data is present a conforming user agent MUST reject the file as invalid .
+FileStructure	MUST	The file MUST also be rejected as invalid if the offsets and lengths of any data blocks or font tables indicate overlapping byte ranges of the file, or ranges that would extend beyond the end of the file .
+255UInt16	MUST	An encoder may produce any of these, and a decoder MUST accept them all .
+UIntBase128	MUST	A decoder MUST reject the font file if it encounters a UintBase128-encoded value with leading zeros (a value that starts with the byte 0x80), if UintBase128-encoded sequence is longer than 5 bytes, or if a UintBase128-encoded value exceeds 2 32 -1 .
+woff20Header	MUST	The signature field in the WOFF2 header MUST contain the value of 0x774F4632 ('wOF2') , which distinguishes it from WOFF 1.0 files.
+woff20Header	MUST	If the field does not contain this value, user agents MUST reject the file as invalid .
+woff20Header	MUST	A valid WOFF 2.0 file MUST have the reserved field set to 'zero' , a decoder MUST NOT reject a downloaded font file if the reserved header value is not zero .
+woff20Header	MUST NOT	User agents MUST NOT reject correctly decoded font file if the resulting font file size doesn't match the totalSfntSize value encoded as part of the WOFF2 header .
+table_dir_format	MUST	In order to simplify the font decoding process an encoder MUST reorder the transformed tables so that the associated 'glyf' and 'loca' tables are always present as a pair, with 'loca' table following the 'glyf' table .
+table_dir_format	MUST	Where more than one transformation version is defined for a given table tag, an encoder may use any of the defined transformations that is applicable to the input data; a decoder MUST be prepared to accept any of the defined transformations .
+table_dir_format	MUST	If a decoder encounters a table entry that specifies an unknown transformation version number the entire font MUST be rejected as it cannot be correctly decoded.
+table_dir_format	MUST	Similarly, whether a particular four-byte tag is present or not in the "Known Table Tags" table is not a normative statement about whether such tags should be included in web fonts.The encoder MUST use known table flag when encoding an input font table with a tag that is listed in the "Known Table Tags" table .
+table_dir_format	MAY	The decoder MAY accept a table entry defined using a custom table tag even if the tag that follows is identified as one of the kown table tags .
+table_dir_format	MUST	For tables that are subjected to additional transformations , the transformLength field that specifies the length of the transformed version of the table MUST be included .
+collection_dir_format	MUST	An encoder MUST emit a single TableDirectoryEntry for each unique font table defined by its offset , regardless of whether that table is shared among multiple fonts in a collection or not.
+collection_dir_format	MUST NOT	I.e., if a collection contains multiple fonts with their corresponding Table Records referencing shared font tables with the same offsets, the table data in the WOFF2 compressed data stream MUST NOT be duplicated .
+collection_dir_format	MUST	If an input font file is a font collection that contains multiple unique glyf and loca tables, the transformations described for the glyf and loca tables MUST be applied to each pair of the tables .Sharing of glyf and loca tables is allowed and encouraged (this is one of the major benefits of a font collection); however, it is possible that font collections may have two or more pairs of the glyf / loca tables that may not be shared.
+collection_dir_format	MUST	When the tables are shared, an encoder MUST verify that both tables are shared and that both form an associated pair (if more than one pair of glyf / loca tables are present) and MUST reject a collection containing fonts that share only one of either glyf or loca table.
+collection_dir_format	MUST	An encoder, when processing a font collection, MUST preserve the same order of the nested fonts as they are in the input font collection and MUST record the index of the matching TableDirectoryEntry into the CollectionFontEntry for each font .
+collection_dir_format	MUST	A decoder MUST restore the collection with the same number of fonts and their corresponding Offset Tables .
+collection_dir_format	MUST	The Offset Tables for each font that comprises the output font collection file MUST have either the same numTables as the input collection, or one less if DSIG was present in the original input Offset Table.
+collection_dir_format	MUST	If the value of the version field for the TTC Header in the CollectionHeader is set to "2.0", a decoder MUST either set the TTC Header fields {ulDsigTag, ulDsigLength, ulDsigOffset} in the output collection to null or convert the TTC header format to version 1 (0x00010000) .
+collection_dir_format	MUST	A decoder, when processing a font collection, MUST recreate the same order of the nested fonts as they were in the input collection .
+collection_dir_format	MUST	When processing a font collection with multiple pairs of 'glyf'/'loca' tables present, a decoder MUST check CollectionFontEntry indices to make sure that referenced 'glyf' and 'loca' tables are paired with each other, and MUST reject a font collection if a mismatch in table pairing is found .
+collection_dir_format	MUST	A conforming user agent MUST be able to load and use properly formatted font collection file generated by a WOFF2 decoder.
+table_format	MUST NOT	There MUST NOT be any extraneous data between the table entries in the decompressed data stream as defined by the table directory .
+table_format	MUST	If such extraneous data is present a conforming user agent MUST reject the file as invalid .
+table_format	MUST	The CompressedFontData stream MUST be compressed using the Brotli compression algorithm [ Brotli ] .
+table_format	MUST NOT	If the decompression of the data block fails for any reason, the WOFF2 file is invalid and MUST NOT be loaded .
+table_format	MUST	The decompressed and reconstructed table data MUST be stored in the format specified by the [ OFF ] specification.
+table_format	MUST	Each reconstructed table directory entry MUST contain a valid 'checkSum' value, the decoder MUST recalculate the checkSum value for each decoded table.
+table_format	MUST	Also, due to modifying transforms applied to glyf and loca tables, the decoder MUST recalculate the checkSumAdjustment value of the entire font and MUST store the updated value in the head table.
+table_format	MUST	The sum of the origLength (for non-transformed tables) and transformLength (for transformed tables) fields in the table directory MUST equal the size of the font data block after it has been decompressed using [ Brotli ] .If the size of the decompressed font data block doesn't match the sum of lengths defined in the table directory as described above, the WOFF2 file MUST NOT be loaded .
+table_format	MUST	Therefore, the compliant WOFF2 encoder MUST remove the DSIG table from an input font data , prior to applying transformations and entropy coding steps.
+table_format	MUST	The WOFF 2.0 encoders MUST also set bit 11 of the 'flags' field of the head table (see [ OFF ] specification) to indicate that a recreated font file was subjected to lossless modifying transform.
+glyf_table_format	MUST NOT	Regardless of the implementation details of the glyph record reconstruction process and the level of optimizations applied to reconstructed 'glyf' table data User Agents MUST NOT reject correctly decoded font file if the size of the reconstructed 'glyf' table doesn't match the origLength value encoded as part of the 'glyf' table entry in WOFF2 Table Directory .
+glyf_table_format	MUST	For each simple glyph, an encoder MUST calculate the the xMin, yMin, xMax and yMax coordinate values using all outline points (both on- and off-curve points) and compare the calculated values with the encoded bounding box info for the glyph.
+glyf_table_format	MUST	If the glyph bounding box info matches the calculated values, an encoder MUST omit the bounding box info .
+glyf_table_format	MUST	Otherwise, if the calculated bounding box values do not equal the glyph values encoded in a font, an encoder MUST set the corresponding bboxBitmap flag and record the original bounding box values in the bboxStream .
+glyf_table_format	MUST	For glyphs records that contain zero contours, an encoder MUST check that the glyph bounding box values are all zeros and, if this condition is not met, MUST reject an input font as invalid.
+glyf_table_format	MUST	For either an empty glyph or a glyph with zero contours, an encoder MUST always clear the corresponding bboxBitmap flag.
+glyf_table_format	MUST	For a composite glyph, an encoder MUST always set the corresponding bboxBitmap flag and record the original bounding box values in the bboxStream .
+glyf_table_format	MUST	A decoder MUST perform similar calculations if the bounding box is to be inferred.
+glyf_table_format	MUST	For a given glyph, when a corresponding bit in bboxBitmap is not set, the xMin, yMin, xMax and yMax values MUST be calculated at the time of decoding using all outline point coordinates .
+EmptyGlyph	MUST	If the bboxBitmap flag indicates that the bounding box values are explicitly encoded in the bboxStream the decoder MUST reject WOFF2 file as invalid .
+CompositeGlyph	MUST	A composite glyph MUST have an explicitly supplied bounding box .
+CompositeGlyph	MUST	A decoder MUST check for presence of the bounding box info as part of the composite glyph record and MUST NOT load a font file with the composite bounding box data missing .
+loca_table_format	MUST	The transformation version "0", although optional, MUST be applied to the loca table data whenever glyf table data is transformed.
+loca_table_format	MUST	The transformLength of the transformed loca table MUST always be zero .
+loca_table_format	MUST	The origLength MUST be the appropriate size (determined by numGlyphs+1, times the size per glyph, where that size per glyph is two bytes when indexFormat (defined in subclause 5.1.&nbsp;Transformed glyf table format ) is zero, otherwise four bytes).
+loca_table_format	MUST	If the transformLength of the transformed loca table is not equal to zero, or if the encoded origLength does not match the calculated size defined above the decoder MUST reject the WOFF2 file as invalid .
+loca_table_format	MUST	The loca table MUST be reconstructed when the glyf table is decoded .
+loca_table_format	MUST	For reconstructed glyph records, a decoder MUST store the corresponding offsets for individual glyphs using a format that is indicated by the indexFormat field of the Transformed glyf Table .
+hmtx_table_format	MUST	When hmtx transform is indicated by the table directory, the Flags (bits 0 or 1 or both) MUST be set .
+hmtx_table_format	MUST	Bits 2-7 are reserved and MUST be zero .
+hmtx_table_format	MUST	If the hmtx table transform is both applicable and desired, the encoder MUST check that leftSideBearing values match the xMin values of the glyph bounding box for every glyph in a font (or check that leftSideBearing == 0 for an empty glyph) and, for font collections, this check MUST be performed on every corresponding pair of glyf and hmtx tables .
+hmtx_table_format	MUST	If the conditions are met for each of the proportional or monospaced glyph runs the encoder MUST set hmtx transform version number to "1", MUST eliminate the corresponding array from the hmtx table and MUST set the appropriate Flags bits.
+hmtx_table_format	MUST	In font collections that have shared hmtx table, the match between xMin values of glyph bounding boxes and the lsftSideBearing values MUST be checked for all combinations of shared hmtx and various glyf tables , and if there is a mismatch the hmtx table transform MUST NOT be applied .
+hmtx_table_format	MUST	When the table directory flags indicate that the hmtx transform is applied, the User Agent MUST check the Flags values and MUST reject the WOFF2 file if Flags are invalid .
+hmtx_table_format	MUST	The decoder MUST reconstruct the lsb[] and/or leftSideBearing[] arrays from the xMin values provided by the glyph bounding box information from the glyf table .
+table_order	MUST	The loca table MUST follow the glyf table in the table directory.
+table_order	MAY	When WOFF2 file contains individually encoded font file, the table directory MAY contain other tables inserted between glyf and loca tables; however when WOFF2 contains a font collection file each loca table MUST immediately follow its corresponding glyf table .
+Metadata	MAY	The WOFF2 file MAY contain a block of extended metadata .
+Metadata	MUST	However, while in a WOFF 1 file the extended metadata block is stored with zlib compression, in a WOFF2 file the metadata MUST be stored compressed with [ Brotli ] as a separate stream, if present.
+Metadata	MUST	The metadata block MUST follow immediately after the compressed font data stream .
+Metadata	MUST	The beginning of the metadata block MUST always be 4-byte aligned; when extended metadata is present, the end of the compressed data block must be padded with up to three null bytes if needed to reach a 4-byte boundary .
+Metadata	SHOULD	If the metadata block is the last block in the WOFF file, there SHOULD be no additional padding after the end of the block .
+Private	MAY	The WOFF2 file MAY include a block of arbitrary data , allowing font creators to include whatever information they wish.
+Private	MUST NOT	The content of this data MUST NOT affect font usage or load behavior of user agents .
+Private	MUST	The private data block, if present, MUST be the last block in the WOFF file, following the compressed font data stream and the extended metadata block, if one is present .
+Private	MUST	The private data block MUST begin on a 4-byte boundary in the WOFF file, with up to three null bytes inserted as padding after any preceding block, if needed to ensure this .
+Private	MUST	The end of the private data block MUST correspond to the end of the WOFF2 file .
+IMT	MUST	Additional information: Magic number(s): The signature field in the WOFF header MUST contain the "magic number" 0x774F4632 ('wOF2') File extension(s): woff2 Macintosh file type code(s): (no code specified) Macintosh Universal Type Identifier code: org.w3c.woff2 @font-face Format: woff2 Fragment Identifiers Optional, for collections encoded as WOFF 2.0.
+FILE references/REC-WOFF-20121213.html
+SECTIONS
+title		WOFF File Format 1.0
+W3C-doctype	title	W3C Recommendation 13 December 2012 
+abstract	title	Abstract
+status	title	Status of This Document
+toc	title	Table of Contents
+Introduction	title	1.&nbsp;Introduction
+Notation	Introduction	Notational Conventions
+General	title	2.&nbsp;General Requirements
+OverallStructure	title	3.&nbsp;Overall File Structure
+WOFFHeader	title	4.&nbsp;WOFF Header
+TableDirectory	title	5.&nbsp;Table Directory
+DataTables	title	6.&nbsp;Font Data Tables
+Metadata	title	7.&nbsp;Extended Metadata Block
+Private	title	8.&nbsp;Private Data Block
+appendix-a	title	Appendix A: Extended Metadata Examples
+appendix-b	title	Appendix B: Media Type registration
+changes	title	Appendix C: Changes
+References	title	References
+normative	References	Normative References
+informative	References	Informative References
+PRODUCTIONS
+PROVISIONS
+Notation	MUST	The all-uppercase key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 [ RFC-2119 ].
+General	MUST NOT	In particular, such linked fonts are only available to the documents that reference them; they MUST NOT be made available to other applications or documents on the user's system .
+OverallStructure	MAY	The main body of the file consists of the same collection of font data tables as the input sfnt font, stored in the same order, except that each table MAY be compressed , and the sfnt table directory is replaced by the WOFF table directory.
+OverallStructure	MUST NOT	Except for padding with a maximum of three null bytes in places where 4-byte alignment of a table length or block offset is specified, there MUST NOT be any extraneous data between the data blocks or font data tables indicated by the WOFF header and table directory, or beyond the last such block or table .
+OverallStructure	MUST	If such extraneous data is present a conforming user agent MUST reject the file as invalid .
+OverallStructure	MUST	The file MUST also be rejected as invalid if the offsets and lengths of any data blocks or font tables indicate overlapping byte ranges of the file, or ranges that would extend beyond the end of the file .
+WOFFHeader	MUST	The signature field in the WOFF header MUST contain the "magic number" 0x774F4646 .
+WOFFHeader	MUST	If the field does not contain this value, user agents MUST reject the file as invalid .
+WOFFHeader	MUST	This value MUST be a multiple of 4, because all font tables including the last are to be padded to a 4-byte boundary .
+WOFFHeader	MUST	If this value is incorrect, a conforming user agent MUST reject the file as invalid .
+WOFFHeader	MUST	User agents that decode WOFF files back to an sfnt structure MUST therefore compute the correct values for these fields in the sfnt header, as described in the OpenType/OFF specification.[ OFF ] The correct value for totalSfntSize may be computed as illustrated by the following pseudo-code: totalSfntSize = 12 // size of sfnt header ("offset table" in the OpenType spec) totalSfntSize += 16 * numTables // size of table record (directory of font tables) for each table: totalSfntSize += (table.origLength + 3) & 0xFFFFFFFC // table size, padded If either or both of the metadata or private blocks is not present, the relevant offset and length fields MUST be set to zero .
+WOFFHeader	MUST	If the metadata or private data offset and length fields indicate byte ranges that overlap other data blocks or tables, or extend beyond the end of the file, a conforming user agent MUST reject the file as invalid .
+WOFFHeader	MUST	The header includes a reserved field; this MUST be set to zero .
+WOFFHeader	MUST	If this field is non-zero, a conforming user agent MUST reject the file as invalid .
+TableDirectory	MUST	Font data tables in the WOFF file have the same requirement: they MUST begin on 4-byte boundaries and be zero-padded to the next 4-byte boundary .
+TableDirectory	MUST	If the offset and compLength values indicate a byte range that overlaps other data blocks or font tables, or if the byte range extends beyond the end of the file, a conforming user agent MUST reject the file as invalid .
+TableDirectory	MUST	If the length of a compressed font table would be the same as or greater than the length of the input font table, the font table MUST be stored uncompressed in the WOFF file and the compLength set equal to the origLength .
+TableDirectory	MAY	Tools MAY also opt to leave other tables uncompressed (e.g.
+TableDirectory	MUST NOT	WOFF files containing table directory entries for which compLength is greater than origLength are considered invalid and MUST NOT be loaded by user agents .
+TableDirectory	MUST NOT	Files containing compressed font tables that decompress to a size other than origLength are also considered invalid and MUST NOT be loaded .
+TableDirectory	MUST	To simplify processing, WOFF-producing tools MUST produce a table directory with entries in ascending tag value order .
+TableDirectory	MUST	User agents MUST likewise assure that the sfnt table directory is recreated in ascending tag order when restoring the font data to its uncompressed state .
+TableDirectory	MUST	Tools producing WOFF files MUST validate these checksums, and reject the font if errors are found .
+TableDirectory	MUST	The result of creating a WOFF file and then decoding this to regenerate an sfnt font MUST result in a final font that is bitwise-identical to the well-formed input font.
+TableDirectory	SHOULD	If the input font has defects or anomalies that make this impossible, the WOFF-generating tool SHOULD either reject the font or issue an appropriate warning that lossless round-trip conversion will not be possible .
+DataTables	MAY	The font data tables in the WOFF file are exactly the same as the tables in the input font, except that each table MAY have been compressed .
+DataTables	MUST	If compressed, it MUST have been compressed by the compress2() function of zlib [ Compress2 ] (or an equivalent, compatible algorithm).
+DataTables	MUST	User agents or other programs that decode WOFF files MUST be able to handle tables that have been compressed .
+DataTables	MUST NOT	If the decompression function fails for any table, the WOFF file is invalid and MUST NOT be loaded .
+DataTables	MUST	The font data tables MUST be stored immediately following the table directory, without gaps except for any padding that is required (up to three null bytes at the end of each table) to ensure 4-byte alignment .
+DataTables	MUST	Font tables in WOFF files MUST be stored in the same order as the well-formed input font .
+Metadata	MAY	The WOFF file MAY include a block of extended metadata .
+Metadata	MUST NOT	The presence (or absence) and content of the metadata block MUST NOT affect font loading or rendering behavior of user agents ; it is intended to be purely informative.
+Metadata	MAY	User agents MAY provide a means for users to view information about fonts (such as a "Font Information" panel) .
+Metadata	MUST	If such information is provided, then they MUST treat the metadata block as the primary source, and MAY fall back to presenting information from the font's name table entries when relevant extended metadata elements are not present .
+Metadata	MUST	If present, the metadata MUST be compressed ; it is never stored in uncompressed form.
+Metadata	MUST	The metadata block MUST follow immediately after the last font table .
+Metadata	SHOULD	If the metadata block is the last block in the WOFF file, there SHOULD be no additional padding after the end of the block .
+Metadata	MUST	The extended metadata MUST be well-formed XML encoded in UTF-8 .
+Metadata	MUST	A conforming user agent MUST ignore an invalid metadata block, as if the block were not present .
+Metadata	MAY	The text elements MAY be given a lang attribute in the XML namespace [ XML ].
+Metadata	SHOULD	For backwards compatibility, lang attributes in the default namepsace are also accepted in older content, and SHOULD be treated the same as xml:lang .
+Metadata	SHOULD	New content SHOULD instead use xml:lang .
+Metadata	SHOULD	A user agent displaying metadata SHOULD choose a preferred language/locale to display from among those available, following BCP47.
+Metadata	SHOULD	The user agent SHOULD choose which of the available text elements to display as follows : If a text element is available that matches the user's preferred language, as determined via an explicit preference or implied by the current locale, use this language.
+Metadata	MUST	In each of these localizable elements, at least one text child element MUST be present , except in the case of the license element (as described below).
+Metadata	REQUIRED	This element is REQUIRED .
+Metadata	REQUIRED	This attribute is REQUIRED .
+Metadata	OPTIONAL	children uniqueid Zero or one child elements vendor Zero or one child elements credits Zero or one child elements description Zero or one child elements license Zero or one child elements copyright Zero or one child elements trademark Zero or one child elements licensee Zero or one child elements extension Zero or more child elements All first-level child elements of the metadata are OPTIONAL, and may occur in any order as children of the top-level metadata element.
+Metadata	SHOULD	User agents that provide a means for the user to view WOFF file metadata SHOULD include such extension elements in the metadata presented to the user .
+Metadata	MUST	This element MUST be a child of the metadata element.
+Metadata	REQUIRED	This attribute is REQUIRED .
+Metadata	MUST	This element MUST be a child of the metadata element.
+Metadata	REQUIRED	This attribute is REQUIRED .
+Metadata	OPTIONAL	This attribute is OPTIONAL.
+Metadata	OPTIONAL	This attribute is OPTIONAL and, if omitted, defaults to ltr .
+Metadata	OPTIONAL	This attribute is OPTIONAL.
+Metadata	OPTIONAL	This element is OPTIONAL.
+Metadata	MUST	If present, it MUST be a child of the metadata element and it MUST contain at least one credit element.
+Metadata	MUST	If present, it MUST be a child of the credits element.
+Metadata	REQUIRED	This attribute is REQUIRED .
+Metadata	OPTIONAL	This attribute is OPTIONAL.
+Metadata	OPTIONAL	This attribute is OPTIONAL.
+Metadata	OPTIONAL	This attribute is OPTIONAL and, if omitted, defaults to ltr .
+Metadata	OPTIONAL	This attribute is OPTIONAL.
+Metadata	OPTIONAL	This element is OPTIONAL.
+Metadata	MUST	If present, it MUST be a child of the metadata element.
+Metadata	OPTIONAL	This attribute is OPTIONAL.
+Metadata	OPTIONAL	This element is OPTIONAL.
+Metadata	MUST	If present, it MUST be a child of the metadata element.
+Metadata	OPTIONAL	This attribute is OPTIONAL.
+Metadata	OPTIONAL	This attribute is OPTIONAL.
+Metadata	OPTIONAL	This element is OPTIONAL.
+Metadata	MUST	If present, it MUST be a child of the metadata element.
+Metadata	OPTIONAL	This element is OPTIONAL.
+Metadata	MUST	If present, it MUST be a child of the metadata element.
+Metadata	OPTIONAL	This element is OPTIONAL.
+Metadata	MUST	If present, it MUST be a child of the metadata element.
+Metadata	REQUIRED	This attribute is REQUIRED .
+Metadata	OPTIONAL	This attribute is OPTIONAL and, if omitted, defaults to ltr .
+Metadata	OPTIONAL	This attribute is OPTIONAL.
+Metadata	OPTIONAL	This attribute is OPTIONAL.
+Metadata	MUST	children name Zero or more child elements item One or more child elements item element At least one item element MUST be present in each extension container .
+Metadata	OPTIONAL	This attribute is OPTIONAL.
+Metadata	SHOULD	A user agent that displays metadata SHOULD choose the name with most the appropriate language from among those available for each named extension element.
+Metadata	OPTIONAL	This child element is OPTIONAL in extension elements; anonymous extension elements are also permissible.
+Metadata	SHOULD	A user agent that displays metadata SHOULD choose the name with the most appropriate language from among those available for each item element.
+Metadata	REQUIRED	This child element is REQUIRED in item elements; an item element with no name is invalid and SHOULD be ignored .
+Metadata	OPTIONAL	This attribute is OPTIONAL.
+Metadata	OPTIONAL	This attribute is OPTIONAL and, if omitted, defaults to ltr .
+Metadata	OPTIONAL	This attribute is OPTIONAL.
+Metadata	SHOULD	A user agent that displays metadata SHOULD choose the value with the most appropriate language from among those available for each item element .
+Metadata	REQUIRED	This child element is REQUIRED ; an item element with no value is invalid and SHOULD be ignored .
+Metadata	OPTIONAL	This attribute is OPTIONAL.
+Metadata	OPTIONAL	This attribute is OPTIONAL and, if omitted, defaults to ltr .
+Metadata	OPTIONAL	This attribute is OPTIONAL.
+Metadata	MAY	Where text elements are used to contain (localizable) content, further structure MAY also be provided using div and span child elements similar to those used in HTML.
+Metadata	OPTIONAL	This attribute is OPTIONAL; however, for multiple text children of a metadata element to be usefully distinguished, they SHOULD all be tagged with appropriate different language codes.
+Metadata	OPTIONAL	This attribute is OPTIONAL and, if omitted, defaults to ltr .
+Metadata	OPTIONAL	This attribute is OPTIONAL.
+Metadata	OPTIONAL	This attribute is OPTIONAL and, if omitted, defaults to ltr .
+Metadata	OPTIONAL	This attribute is OPTIONAL.
+Metadata	OPTIONAL	This attribute is OPTIONAL and, if omitted, defaults to ltr .
+Metadata	OPTIONAL	This attribute is OPTIONAL.
+Private	MAY	The WOFF file MAY include a block of arbitrary data , allowing font creators to include whatever information they wish.
+Private	MUST NOT	The content of this data MUST NOT affect font usage or load behavior of user agents .
+Private	MUST	The private data block, if present, MUST be the last block in the WOFF file, following all the font tables and any extended metadata block .
+Private	MUST	The private data block MUST begin on a 4-byte boundary in the WOFF file, with up to three null bytes inserted as padding after any preceding metadata block if needed to ensure this .
+Private	MUST	The end of the private data block MUST correspond to the end of the WOFF file .
+appendix-b	MUST	Additional information: Magic number(s): The signature field in the WOFF header MUST contain the "magic number" 0x774F4646 File extension(s): woff Macintosh file type code(s): (no code specified) Macintosh Universal Type Identifier code: org.w3c.woff Fragment Identifiers none.
+changes	MUST	Corrected erroneous use of MUST in a general introductory statement A olor-coded diff between the editors draft used to prepare the Candidate Recommendation, and the editors draft used to prepare the Proposed Recommendation, is available.
